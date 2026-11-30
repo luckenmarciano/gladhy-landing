@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro'
+import Nav from './Nav.astro'
+import Footer from './Footer.astro'
+import SignInDialog from './SignInDialog.astro'
+import Hero from '../sections/Hero.astro'
+import Features from '../sections/Features.astro'
+import Workflow from '../sections/Workflow.astro'
+import Verify from '../sections/Verify.astro'
+import Solutions from '../sections/Solutions.astro'
+import Plans from '../sections/Plans.astro'
+import Faq from '../sections/Faq.astro'
+import Contact from '../sections/Contact.astro'
+import { T } from '../i18n/copy.js'
+
+/**
+ * Beranda, dirender sekali per bahasa oleh src/pages/index.astro dan
+ * src/pages/en/index.astro. Urutan bagian di bawah adalah urutan halaman.
+ */
+const { lang } = Astro.props
+const t = T[lang]
+
+// Data terstruktur: siapa Gladhy, dan FAQ dalam bentuk yang bisa dibaca mesin
+// pencari. Isinya sama persis dengan yang terlihat di halaman.
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Gladhy',
+    url: Astro.site.href,
+    logo: new URL('/gladhy-icon.png', Astro.site).href,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: lang,
+    mainEntity: t.faq.items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+]
+---
+<Base lang={lang}>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <Nav t={t} lang={lang} />
+  <main id="main">
+    <Hero t={t} />
+    <Features t={t} />
+    <Workflow t={t} />
+    <Verify t={t} />
+    <Solutions t={t} />
+    <Plans t={t} />
+    <Faq t={t} />
+    <Contact t={t} />
+  </main>
+  <Footer t={t} />
+  <SignInDialog t={t} />
+</Base>

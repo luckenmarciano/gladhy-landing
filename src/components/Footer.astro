@@ -1,0 +1,34 @@
+---
+import Mark from './Mark.astro'
+import { APP_URL, whatsappLink } from '../config.js'
+
+const { t, home = '' } = Astro.props
+const wa = whatsappLink(t.contact.waText)
+const year = new Date().getFullYear()
+---
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href={home || '#top'}><Mark size={22} />Gladhy</a>
+        <span>{t.footer.tagline}</span>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <b>{t.footer.product}</b>
+          <a href={`${home}#features`}>{t.nav.features}</a>
+          <a href={`${home}#workflow`}>{t.nav.workflow}</a>
+          <a href={`${home}#plans`}>{t.nav.plans}</a>
+          <a href={`${home}#verify`}>{t.nav.verify}</a>
+        </div>
+        <div>
+          <b>{t.footer.contact}</b>
+          <a href={`${home}#contact`}>{t.nav.cta}</a>
+          {wa && <a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+          <a href={APP_URL} data-signin>{t.nav.signIn}</a>
+        </div>
+      </div>
+    </div>
+    <p class="footer-legal">© {year} Gladhy. {t.footer.rights}</p>
+  </div>
+</footer>

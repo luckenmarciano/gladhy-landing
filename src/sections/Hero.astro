@@ -1,0 +1,71 @@
+---
+import { PLATFORM_DOMAIN } from '../config.js'
+
+/**
+ * Judul dan mockup dasbor. Tidak ada gambar di sini: elemen terbesar di atas
+ * lipatan adalah teks <h1>, jadi LCP tidak menunggu unduhan apa pun selain font.
+ * Mockup digambar dengan HTML/CSS; nama dan angkanya contoh, jangan diganti
+ * data lembaga sungguhan.
+ */
+const { t } = Astro.props
+const m = t.mock
+const rows = [
+  ['Rina Hapsari', '61,0', '92,5', true],
+  ['Dimas Saputra', '58,5', '88,0', true],
+  ['Yusuf Ramli', '49,0', '71,5', false],
+]
+---
+<section class="hero" id="top">
+  <div class="hero-copy">
+    <a class="pill" href="#verify">
+      <span class="dot pulse" aria-hidden="true"></span>
+      {t.hero.pill}
+      <i aria-hidden="true">→</i>
+    </a>
+    <h1>{t.hero.titleA} <span>{t.hero.titleB}</span></h1>
+    <p class="hero-lead">{t.hero.lead}</p>
+    <div class="hero-cta">
+      <a class="btn btn-lg btn-white" href="#contact">{t.hero.ctaPrimary}</a>
+      <a class="btn btn-lg btn-ghost" href="#verify">{t.hero.ctaSecondary}</a>
+    </div>
+  </div>
+
+  <figure class="hero-shot">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="app" aria-hidden="true">
+      <div class="app-bar">
+        <i></i><i></i><i></i>
+        <span class="app-url">{m.host}.{PLATFORM_DOMAIN}</span>
+      </div>
+      <div class="app-body">
+        <div class="app-side">{m.menu.map((item) => <span>{item}</span>)}</div>
+        <div class="app-main">
+          <div class="app-top">
+            <div>
+              <p class="app-eyebrow">{m.eyebrow}</p>
+              <p class="app-title">{m.program}</p>
+            </div>
+            <span class="badge-live"><span class="dot dot-ok pulse"></span>{m.live}</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><p>{m.present}</p><p>28<span class="dim">/30</span></p></div>
+            <div class="stat"><p>{m.gain}</p><p class="hot">+34%</p></div>
+            <div class="stat"><p>{m.issued}</p><p>26</p></div>
+          </div>
+          <div class="table">
+            <div>{m.cols.map((c) => <span>{c}</span>)}</div>
+            {rows.map(([name, pre, post, ok]) => (
+              <div>
+                <span>{name}</span>
+                <span class="mono pre">{pre}</span>
+                <span class="mono">{post}</span>
+                <span class={ok ? 'ok' : 'warn'}>{ok ? m.passed : m.remedial}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="hero-note">{t.hero.note}</figcaption>
+  </figure>
+</section>

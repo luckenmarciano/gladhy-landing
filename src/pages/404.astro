@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro'
+import Nav from '../components/Nav.astro'
+import SignInDialog from '../components/SignInDialog.astro'
+import { T } from '../i18n/copy.js'
+
+// Satu halaman 404 untuk kedua bahasa: server tidak tahu bahasa pengunjung
+// saat alamatnya tidak dikenal, jadi keduanya ditampilkan.
+//
+// Catatan: Caddy saat ini mengarahkan alamat tak dikenal ke /index.html
+// (try_files di gladhy-backend/deploy/Caddyfile), jadi halaman ini baru
+// terpakai setelah blok landing di sana diubah.
+const id = T.id
+const en = T.en
+---
+<Base lang="id" title={`${id.notFound.title} — Gladhy`} noindex>
+  <Nav t={id} lang="id" home="/" />
+  <main id="main" class="lost">
+    <div>
+      <p class="code">404</p>
+      <h1 class="h2">{id.notFound.title}</h1>
+      <p class="lead" style="margin-top: 0">{id.notFound.lead}</p>
+      <a class="btn btn-lg btn-white" href="/">{id.notFound.home}</a>
+      <p class="hint" lang="en">{en.notFound.title}. <a href="/en/">{en.notFound.home}</a></p>
+    </div>
+  </main>
+  <SignInDialog t={id} />
+</Base>

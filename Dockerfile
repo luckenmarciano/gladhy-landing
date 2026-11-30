@@ -4,7 +4,8 @@
 # running server, so the landing page costs the VPS nothing beyond disk. That
 # matters on two vCPUs already shared by Postgres and Chromium.
 
-FROM node:20-alpine AS build
+# Astro 7 butuh Node >= 22.23.
+FROM node:22-alpine AS build
 
 WORKDIR /app
 
@@ -13,6 +14,10 @@ RUN npm ci
 
 COPY . .
 
+# Variabel VITE_* di bawah dibaca src/config.js lewat process.env saat build
+# (bukan import.meta.env), lalu ditanam ke HTML. Namanya dipertahankan supaya
+# docker-compose.prod.yml di repo backend tidak perlu berubah.
+#
 # Empty on purpose: the contact form posts to a relative /api/v1/leads, so the
 # browser calls whichever host served the page. Caddy proxies /api on the
 # landing host to the backend, which keeps the form same-origin — no CORS, and

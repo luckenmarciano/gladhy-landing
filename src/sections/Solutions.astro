@@ -1,0 +1,24 @@
+---
+// Tiga kartu industri. Belum berupa tautan: halaman /solusi/<industri>/ baru
+// ada di fase 3, dan tautan ke halaman yang belum ada lebih buruk daripada
+// kartu yang tidak bisa diklik.
+const { t } = Astro.props
+const s = t.solutions
+---
+<section class="section" id="solutions">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">{s.eyebrow}</p>
+      <h2 class="h2 reveal">{s.title}</h2>
+    </div>
+    <div class="grid-3">
+      {s.items.map((item) => (
+        <article class="card solution reveal">
+          <p class="k">{item.k}</p>
+          <h3>{item.t}</h3>
+          <p>{item.d}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
