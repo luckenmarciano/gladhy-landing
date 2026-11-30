@@ -11,7 +11,7 @@ import { APP_URL, localePath } from '../config.js'
  */
 const { t, lang, path = '', home = '' } = Astro.props
 const other = lang === 'id' ? 'en' : 'id'
-const links = ['features', 'workflow', 'solutions', 'plans', 'faq']
+const links = ['workflow', 'features', 'demo', 'plans', 'faq']
 ---
 <header class="nav">
   <a class="brand" href={home || '#top'} aria-label="Gladhy"><Mark /><span>Gladhy</span></a>

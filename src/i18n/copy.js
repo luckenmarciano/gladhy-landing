@@ -25,8 +25,8 @@ export const T = {
     nav: {
       main: 'Navigasi utama',
       skip: 'Langsung ke isi',
-      features: 'Produk', workflow: 'Cara kerja', solutions: 'Solusi', plans: 'Paket', verify: 'Verifikasi', faq: 'FAQ',
-      signIn: 'Masuk', cta: 'Jadwalkan demo', ctaShort: 'Demo',
+      features: 'Produk', workflow: 'Cara kerja', demo: 'Demo', plans: 'Paket', verify: 'Verifikasi', faq: 'FAQ',
+      signIn: 'Masuk', cta: 'Daftarkan lembaga', ctaShort: 'Daftar',
       langSwitch: 'Switch to English', langOther: 'EN', langThis: 'ID',
     },
 
@@ -36,8 +36,8 @@ export const T = {
       titleB: 'siap diaudit.',
       lead:
         'Absen QR yang tidak bisa dititipkan, learning gain yang terhitung sendiri, sertifikat yang bisa diperiksa siapa saja. Satu catatan utuh untuk lembaga Anda.',
-      ctaPrimary: 'Jadwalkan demo',
-      ctaSecondary: 'Coba verifikasi sertifikat',
+      ctaPrimary: 'Lihat demo',
+      ctaSecondary: 'Daftarkan lembaga',
       note: 'Ilustrasi. Nama dan angka hanya contoh.',
     },
 
@@ -71,21 +71,12 @@ export const T = {
         d: 'Terbit massal sekali klik, terkirim ke email, punya halaman verifikasi publik.',
         ok: 'Sertifikat asli',
       },
-      ai: {
-        t: 'AI Assistant dari dokumen Anda',
-        d: 'Peserta bertanya, dijawab dari SOP dan materi lembaga sendiri, bukan dari internet.',
-        q: 'Kapan APAR harus diperiksa ulang?',
-        aPre: 'Menurut', aRef: 'SOP-07', aPost: 'di pustaka Anda: setiap 6 bulan.',
-      },
-      brand: {
-        t: 'Wajah lembaga Anda sendiri',
-        d: 'Subdomain, logo, dan warna sendiri. Peserta masuk ke platform yang terasa milik Anda.',
-      },
       more: {
         t: 'Dan semua yang dibutuhkan kelasnya',
         d: 'Dari menyusun materi sampai laporan untuk auditor.',
-        chips: ['Kursus & modul', 'Simulasi interaktif', 'Sesi Zoom otomatis', 'Doc Library', 'Live Translate', 'Laporan & ekspor'],
+        chips: ['Kursus & modul', 'Simulasi interaktif', 'AI Assistant dari dokumen Anda', 'Sesi Zoom otomatis', 'Subdomain & warna lembaga', 'Doc Library', 'Live Translate', 'Laporan & ekspor'],
       },
+      next: 'Lihat demonya',
     },
 
     workflow: {
@@ -116,14 +107,32 @@ export const T = {
       hint: 'Nomor tercetak di sertifikat atau di tautan yang dibagikan peserta.',
     },
 
-    solutions: {
-      eyebrow: 'Solusi',
-      title: 'Untuk pelatihan yang harus bisa dibuktikan',
-      items: [
-        { k: 'K3 & keselamatan', t: 'Drill dan prosedur yang tercatat rapi', d: 'Simulasi sebelum turun ke lapangan, kehadiran drill per sesi.' },
-        { k: 'Pertambangan & industri', t: 'Kepatuhan pelatihan siap saat audit', d: 'Laporan per program dan per angkatan, diekspor dalam menit.' },
-        { k: 'LPK & training center', t: 'Platform atas nama lembaga Anda', d: 'Subdomain dan logo sendiri sejak hari pertama.' },
+    tour: {
+      eyebrow: 'Demo',
+      title: 'Ikuti satu pelatihan, dari absen sampai sertifikat',
+      lead: 'Lima layar, empat sudut pandang. Klik tiap langkah untuk melihat apa yang terjadi di Gladhy.',
+      tablist: 'Langkah demo',
+      next: 'Langkah berikutnya',
+      done: 'Daftarkan lembaga',
+      note: 'Ilustrasi tampilan. Nama dan angka hanya contoh.',
+      steps: [
+        { role: 'Trainer', t: 'Tampilkan QR sesi', d: 'Trainer membuka sesi dan memproyeksikan kodenya. Daftar hadir terisi sendiri saat peserta memindai.' },
+        { role: 'Peserta', t: 'Pindai dari ponsel sendiri', d: 'Peserta masuk dengan akunnya lalu memindai. Kehadiran tercatat dengan nama dan waktu, jadi tidak bisa dititipkan.' },
+        { role: 'Peserta', t: 'Kerjakan posttest', d: 'Ujian berwaktu dikerjakan di platform. Learning gain dihitung dari selisih pretest dan posttest.' },
+        { role: 'Admin', t: 'Terbitkan sertifikat sekaligus', d: 'Admin memilih peserta yang memenuhi syarat, lalu menerbitkan dan mengirim sertifikatnya lewat email.' },
+        { role: 'Publik', t: 'Siapa pun bisa memverifikasi', d: 'Perekrut atau auditor memasukkan nomor sertifikat dan melihat keasliannya, tanpa akun.' },
       ],
+      s: {
+        session: 'Sesi 3 · Praktik APAR', scan: 'Pindai untuk hadir', present: 'hadir', more: '+25 lainnya',
+        recorded: 'Kehadiran tercatat', at: 'Sesi 3 · 08.02',
+        qNo: 'Pertanyaan 7 dari 20', time: 'Sisa 12:40',
+        qText: 'Langkah pertama saat menemukan api kecil di area kerja adalah…',
+        options: ['Mencari sumber air terdekat', 'Membunyikan alarm dan memberi tahu sekitar', 'Melanjutkan pekerjaan', 'Membuka semua jendela'],
+        issueTitle: 'Terbitkan sertifikat', eligible: '26 dari 30 memenuhi syarat',
+        cols: ['Peserta', 'Hadir', 'Posttest'], issue: 'Terbitkan & kirim 26 sertifikat',
+        genuine: 'Sertifikat asli', no: 'Nomor', given: 'Diberikan kepada', program: 'Program', issuer: 'Penerbit', issued: 'Terbit',
+        programName: 'Basic Fire Fighting', issuerName: 'Akademi Keselamatan', date: '14 Nov 2026',
+      },
     },
 
     plans: {
@@ -131,7 +140,7 @@ export const T = {
       title: 'Sesuai ukuran lembaga Anda',
       lead: 'Fitur inti ada di semua paket. Yang membedakan kapasitas dan kemampuan lanjutan.',
       popular: 'Paling banyak dipilih',
-      cta: 'Minta penawaran',
+      cta: 'Pilih paket ini',
       participants: 'peserta', programs: 'program',
       unlimited: 'Peserta & program tanpa batas',
       core: 'Kursus, ujian, absensi QR, sertifikat',
@@ -163,18 +172,20 @@ export const T = {
     },
 
     contact: {
-      title: 'Lihat Gladhy dengan program Anda sendiri.',
-      lead: 'Pendaftaran lembaga kami lakukan langsung, supaya subdomain, branding, dan paket Anda siap sejak hari pertama.',
-      formTitle: 'Jadwalkan demo',
+      title: 'Daftarkan lembaga Anda.',
+      lead: 'Kirim pengajuan; tim kami menyiapkan subdomain, branding, dan paket Anda sehingga semuanya siap sejak hari pertama.',
+      steps: ['Anda mengirim pengajuan', 'Kami membalas dengan penawaran', 'Lembaga Anda kami siapkan'],
+      formTitle: 'Ajukan pendaftaran',
+      planText: 'Saya tertarik dengan {plan}.',
       wa: 'Atau chat di WhatsApp',
       waText: 'Halo, saya ingin tahu lebih lanjut tentang Gladhy.',
       name: 'Nama Anda',
       institution: 'Nama lembaga',
       email: 'Email',
       message: 'Ceritakan singkat kebutuhan Anda',
-      send: 'Kirim pesan',
+      send: 'Kirim pengajuan',
       sending: 'Mengirim…',
-      okTitle: 'Pesan terkirim.',
+      okTitle: 'Pengajuan terkirim.',
       okBody: 'Terima kasih. Kami akan membalas ke email Anda.',
       errGeneric: 'Pesan gagal terkirim. Silakan coba lagi atau hubungi kami lewat WhatsApp.',
       noscript: 'Formulir ini membutuhkan JavaScript. Tanpa itu, hubungi kami lewat WhatsApp.',
@@ -216,8 +227,8 @@ export const T = {
     nav: {
       main: 'Main navigation',
       skip: 'Skip to content',
-      features: 'Product', workflow: 'How it works', solutions: 'Solutions', plans: 'Plans', verify: 'Verify', faq: 'FAQ',
-      signIn: 'Sign in', cta: 'Book a demo', ctaShort: 'Demo',
+      features: 'Product', workflow: 'How it works', demo: 'Demo', plans: 'Plans', verify: 'Verify', faq: 'FAQ',
+      signIn: 'Sign in', cta: 'Register your institution', ctaShort: 'Register',
       langSwitch: 'Ganti ke Bahasa Indonesia', langOther: 'ID', langThis: 'EN',
     },
 
@@ -227,8 +238,8 @@ export const T = {
       titleB: 'audit-ready.',
       lead:
         'QR attendance that can’t be signed for a friend, learning gain that calculates itself, certificates anyone can check. One complete record for your institution.',
-      ctaPrimary: 'Book a demo',
-      ctaSecondary: 'Try verifying a certificate',
+      ctaPrimary: 'See the demo',
+      ctaSecondary: 'Register your institution',
       note: 'Illustration. Names and numbers are examples.',
     },
 
@@ -262,21 +273,12 @@ export const T = {
         d: 'Issued in bulk with one click, sent by email, each with a public verification page.',
         ok: 'Genuine certificate',
       },
-      ai: {
-        t: 'An AI Assistant grounded in your documents',
-        d: 'Participants ask; answers come from your own SOPs and course material, not the internet.',
-        q: 'When must an extinguisher be re-inspected?',
-        aPre: 'According to', aRef: 'SOP-07', aPost: 'in your library: every 6 months.',
-      },
-      brand: {
-        t: 'Your institution’s own face',
-        d: 'Your own subdomain, logo and colours. Participants sign in to a platform that feels like yours.',
-      },
       more: {
         t: 'And everything the class needs',
         d: 'From building course material to reports for the auditor.',
-        chips: ['Courses & modules', 'Interactive simulations', 'Automatic Zoom sessions', 'Doc Library', 'Live Translate', 'Reports & export'],
+        chips: ['Courses & modules', 'Interactive simulations', 'AI Assistant on your documents', 'Automatic Zoom sessions', 'Your subdomain & colours', 'Doc Library', 'Live Translate', 'Reports & export'],
       },
+      next: 'See the demo',
     },
 
     workflow: {
@@ -307,14 +309,32 @@ export const T = {
       hint: 'The number is printed on the certificate or in the link the participant shared.',
     },
 
-    solutions: {
-      eyebrow: 'Solutions',
-      title: 'For training that has to be provable',
-      items: [
-        { k: 'Health & safety', t: 'Drills and procedures, properly recorded', d: 'Simulations before going on site, drill attendance per session.' },
-        { k: 'Mining & industry', t: 'Training compliance ready at audit time', d: 'Reports per programme and per cohort, exported in minutes.' },
-        { k: 'Training centres', t: 'A platform in your institution’s name', d: 'Your own subdomain and logo from day one.' },
+    tour: {
+      eyebrow: 'Demo',
+      title: 'Follow one training, from attendance to certificate',
+      lead: 'Five screens, four points of view. Click each step to see what happens in Gladhy.',
+      tablist: 'Demo steps',
+      next: 'Next step',
+      done: 'Register your institution',
+      note: 'Illustration. Names and numbers are examples.',
+      steps: [
+        { role: 'Trainer', t: 'Show the session QR', d: 'The trainer opens the session and projects its code. The attendance list fills itself as participants scan.' },
+        { role: 'Participant', t: 'Scan on your own phone', d: 'Participants sign in to their account, then scan. Attendance is recorded with a name and a time, so it cannot be delegated.' },
+        { role: 'Participant', t: 'Sit the posttest', d: 'Timed assessments are taken on the platform. Learning gain is calculated from the pretest and posttest scores.' },
+        { role: 'Admin', t: 'Issue certificates in bulk', d: 'The admin selects the participants who qualify, then issues and emails their certificates.' },
+        { role: 'Public', t: 'Anyone can verify', d: 'A recruiter or auditor enters the certificate number and sees that it is genuine, with no account.' },
       ],
+      s: {
+        session: 'Session 3 · Extinguisher drill', scan: 'Scan to check in', present: 'present', more: '+25 more',
+        recorded: 'Attendance recorded', at: 'Session 3 · 08:02',
+        qNo: 'Question 7 of 20', time: '12:40 left',
+        qText: 'The first step on finding a small fire in the work area is to…',
+        options: ['Look for the nearest water', 'Raise the alarm and warn those nearby', 'Carry on working', 'Open every window'],
+        issueTitle: 'Issue certificates', eligible: '26 of 30 qualify',
+        cols: ['Participant', 'Present', 'Posttest'], issue: 'Issue & send 26 certificates',
+        genuine: 'Genuine certificate', no: 'Number', given: 'Awarded to', program: 'Programme', issuer: 'Issuer', issued: 'Issued',
+        programName: 'Basic Fire Fighting', issuerName: 'Safety Academy', date: '14 Nov 2026',
+      },
     },
 
     plans: {
@@ -322,7 +342,7 @@ export const T = {
       title: 'Sized to your institution',
       lead: 'Core features are in every plan. Capacity and advanced capabilities set them apart.',
       popular: 'Most chosen',
-      cta: 'Request a quote',
+      cta: 'Choose this plan',
       participants: 'participants', programs: 'programmes',
       unlimited: 'Unlimited participants & programmes',
       core: 'Courses, assessments, QR attendance, certificates',
@@ -354,18 +374,20 @@ export const T = {
     },
 
     contact: {
-      title: 'See Gladhy with your own programme.',
-      lead: 'We register institutions ourselves, so your subdomain, branding and plan are ready on day one.',
-      formTitle: 'Book a demo',
+      title: 'Register your institution.',
+      lead: 'Send a request; our team sets up your subdomain, branding and plan so everything is ready on day one.',
+      steps: ['You send a request', 'We reply with a quote', 'We set up your institution'],
+      formTitle: 'Request registration',
+      planText: 'I am interested in {plan}.',
       wa: 'Or chat on WhatsApp',
       waText: 'Hello, I would like to know more about Gladhy.',
       name: 'Your name',
       institution: 'Institution',
       email: 'Email',
       message: 'Briefly, what do you need?',
-      send: 'Send message',
+      send: 'Send request',
       sending: 'Sending…',
-      okTitle: 'Message sent.',
+      okTitle: 'Request sent.',
       okBody: 'Thank you. We will reply to your email.',
       errGeneric: 'The message could not be sent. Please try again or reach us on WhatsApp.',
       noscript: 'This form needs JavaScript. Without it, reach us on WhatsApp.',

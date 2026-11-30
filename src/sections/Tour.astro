@@ -1,0 +1,162 @@
+---
+import Qr from '../components/Qr.astro'
+
+/**
+ * Babak "demo": satu pelatihan diikuti lewat lima layar, dari QR sesi sampai
+ * verifikasi publik. Tiap langkah menyebut perannya, karena pengunjung perlu
+ * melihat siapa mengerjakan apa.
+ *
+ * Polanya tab (WAI-ARIA): daftar langkah adalah tablist, layar adalah
+ * tabpanel. Perpindahannya diurus src/scripts/site.js.
+ *
+ * Panel selain yang pertama diberi `hidden` langsung di HTML, bukan oleh
+ * skrip, supaya halaman tidak melompat saat skrip selesai dimuat. Tanpa
+ * JavaScript, <noscript> di bawah menampilkan kelima panel berurutan dan
+ * menyembunyikan daftar langkah yang tidak lagi berfungsi.
+ *
+ * Layar digambar dengan HTML/CSS; nama dan angkanya contoh.
+ */
+const { t } = Astro.props
+const d = t.tour
+const s = d.s
+const last = d.steps.length - 1
+const issueRows = [
+  ['Rina Hapsari', '100%', '92,5'],
+  ['Dimas Saputra', '100%', '88,0'],
+  ['Sari Wulandari', '83%', '85,5'],
+]
+---
+<section class="section section-roomy" id="demo">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">{d.eyebrow}</p>
+      <h2 class="h2 reveal">{d.title}</h2>
+      <p class="lead">{d.lead}</p>
+    </div>
+
+    <noscript>
+      <style is:inline>
+        .tour { display: block; }
+        .tour-tabs, .tour-next { display: none; }
+        .tour-panel[hidden] { display: flex !important; margin-top: 32px; }
+      </style>
+    </noscript>
+
+    <div class="tour" data-tour>
+      <div class="tour-tabs" role="tablist" aria-label={d.tablist} aria-orientation="vertical">
+        {d.steps.map((step, i) => (
+          <button class="tour-tab" type="button" role="tab" id={`tour-tab-${i}`} aria-controls={`tour-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            <span class="n" aria-hidden="true">0{i + 1}</span>
+            <span class="tour-tab-text">
+              <span class="role">{step.role}</span>
+              <b>{step.t}</b>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div class="tour-stage">
+        {d.steps.map((step, i) => (
+          <div class="tour-panel" role="tabpanel" id={`tour-panel-${i}`} aria-labelledby={`tour-tab-${i}`} tabindex="0" hidden={i !== 0}>
+            <div class="screen" aria-hidden="true">
+              {i === 0 && (
+                <div class="scr-qr">
+                  <div class="scr-qr-code">
+                    <Qr label="" />
+                    <span>{s.scan}</span>
+                  </div>
+                  <div class="scr-list">
+                    <p class="scr-eyebrow">{s.session}</p>
+                    <p class="scr-big">5<span class="dim">/30</span> <small>{s.present}</small></p>
+                    <ul>
+                      <li><b>Rina Hapsari</b><span class="mono ok">08.02</span></li>
+                      <li><b>Dimas Saputra</b><span class="mono ok">08.03</span></li>
+                      <li><b>Sari Wulandari</b><span class="mono ok">08.03</span></li>
+                      <li class="dim">{s.more}</li>
+                    </ul>
+                  </div>
+                </div>
+              )}
+              {i === 1 && (
+                <div class="scr-center">
+                  <div class="phone">
+                    <span class="phone-notch"></span>
+                    <span class="check">
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+                    </span>
+                    <b>{s.recorded}</b>
+                    <span>Rina Hapsari</span>
+                    <span class="mono">{s.at}</span>
+                  </div>
+                </div>
+              )}
+              {i === 2 && (
+                <div class="scr-quiz">
+                  <div class="scr-row">
+                    <span class="scr-eyebrow">{s.qNo}</span>
+                    <span class="mono warn">{s.time}</span>
+                  </div>
+                  <p class="scr-q">{s.qText}</p>
+                  <ul class="options">
+                    {s.options.map((o, k) => <li class={k === 1 ? 'picked' : undefined}><i></i>{o}</li>)}
+                  </ul>
+                  <div class="scr-row scr-gain">
+                    <span>PRE <b class="mono">61,0</b></span>
+                    <span>POST <b class="mono">92,5</b></span>
+                    <span class="hot">{t.mock.gain} <b class="mono">+31,5</b></span>
+                  </div>
+                </div>
+              )}
+              {i === 3 && (
+                <div class="scr-issue">
+                  <div class="scr-row">
+                    <div>
+                      <p class="scr-title">{s.issueTitle}</p>
+                      <p class="scr-eyebrow">{s.eligible}</p>
+                    </div>
+                  </div>
+                  <div class="table table-3">
+                    <div>{s.cols.map((c) => <span>{c}</span>)}</div>
+                    {issueRows.map(([name, present, post]) => (
+                      <div><span><i class="tick"></i>{name}</span><span class="mono">{present}</span><span class="mono">{post}</span></div>
+                    ))}
+                  </div>
+                  <span class="scr-button">{s.issue}</span>
+                </div>
+              )}
+              {i === 4 && (
+                <div class="scr-center">
+                  <div class="cert">
+                    <div class="proof">
+                      <span class="proof-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+                      </span>
+                      <span><b>{s.genuine}</b><span>SRT-2026-00418</span></span>
+                    </div>
+                    <dl>
+                      <div><dt>{s.given}</dt><dd>Rina Hapsari</dd></div>
+                      <div><dt>{s.program}</dt><dd>{s.programName}</dd></div>
+                      <div><dt>{s.issuer}</dt><dd>{s.issuerName}</dd></div>
+                      <div><dt>{s.issued}</dt><dd>{s.date}</dd></div>
+                    </dl>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div class="tour-cap">
+              <div>
+                <h3><span class="role">{step.role}</span>{step.t}</h3>
+                <p>{step.d}</p>
+              </div>
+              {i < last
+                ? <button class="btn btn-ghost tour-next" type="button" data-tour-next>{d.next} <span aria-hidden="true">→</span></button>
+                : <a class="btn btn-white" href="#contact">{d.done}</a>}
+            </div>
+          </div>
+        ))}
+        <p class="hint tour-note">{d.note}</p>
+      </div>
+    </div>
+  </div>
+</section>

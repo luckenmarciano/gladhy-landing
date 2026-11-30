@@ -7,7 +7,7 @@ import Hero from '../sections/Hero.astro'
 import Features from '../sections/Features.astro'
 import Workflow from '../sections/Workflow.astro'
 import Verify from '../sections/Verify.astro'
-import Solutions from '../sections/Solutions.astro'
+import Tour from '../sections/Tour.astro'
 import Plans from '../sections/Plans.astro'
 import Faq from '../sections/Faq.astro'
 import Contact from '../sections/Contact.astro'
@@ -19,6 +19,12 @@ import { T } from '../i18n/copy.js'
  */
 const { lang } = Astro.props
 const t = T[lang]
+
+// Beranda hanya memuat pertanyaan yang biasa muncul tepat sebelum mendaftar:
+// cara daftar, harga, pemisahan data, dan perlu-tidaknya memasang aplikasi.
+// Sisanya tetap ada di copy.js untuk halaman lain nanti.
+const FAQ_HOME = [0, 6, 3, 4]
+const faq = FAQ_HOME.map((i) => t.faq.items[i])
 
 // Data terstruktur: siapa Gladhy, dan FAQ dalam bentuk yang bisa dibaca mesin
 // pencari. Isinya sama persis dengan yang terlihat di halaman.
@@ -34,7 +40,7 @@ const jsonLd = [
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     inLanguage: lang,
-    mainEntity: t.faq.items.map((item) => ({
+    mainEntity: faq.map((item) => ({
       '@type': 'Question',
       name: item.q,
       acceptedAnswer: { '@type': 'Answer', text: item.a },
@@ -46,13 +52,18 @@ const jsonLd = [
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   <Nav t={t} lang={lang} />
   <main id="main">
+    {/* Babak 1 — jelaskan: apa ini, masalah apa yang diselesaikan, bagaimana caranya. */}
     <Hero t={t} />
-    <Features t={t} />
     <Workflow t={t} />
+    <Features t={t} />
+
+    {/* Babak 2 — demo: lihat sendiri, lalu coba sendiri. */}
+    <Tour t={t} />
     <Verify t={t} />
-    <Solutions t={t} />
+
+    {/* Babak 3 — ajak daftar: paket, keberatan terakhir, formulir. */}
     <Plans t={t} />
-    <Faq t={t} />
+    <Faq t={t} items={faq} />
     <Contact t={t} />
   </main>
   <Footer t={t} />

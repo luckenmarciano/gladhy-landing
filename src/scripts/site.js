@@ -1,11 +1,12 @@
 /**
- * Satu-satunya JavaScript di situs ini. Tiga tugas, semuanya peningkatan:
+ * Satu-satunya JavaScript di situs ini. Empat tugas, semuanya peningkatan:
  * tanpa skrip ini halaman tetap terbaca, "Masuk" tetap menuju aplikasi, dan
  * verifikasi sertifikat tetap terkirim.
  *
  *   1. Dialog Masuk   — menyusun {slug}.{domain} lalu mengantar ke sana.
  *   2. Formulir kontak — mengirim JSON ke /api/v1/leads tanpa pindah halaman.
- *   3. Kartu fitur     — miring tipis mengikuti kursor + sorotan cahaya.
+ *   3. Tur demo        — berpindah langkah (pola tab).
+ *   4. Kartu fitur     — miring tipis mengikuti kursor + sorotan cahaya.
  */
 
 // ── 1. Dialog Masuk ────────────────────────────────────────────────────────
@@ -102,7 +103,58 @@ if (lead) {
   })
 }
 
-// ── 3. Kartu miring ────────────────────────────────────────────────────────
+// Tombol "Pilih paket ini" mengisi pesan dengan nama paketnya, supaya pilihan
+// itu sampai ke tim tanpa pengunjung mengetik ulang. Pesan yang sudah ditulis
+// pengunjung tidak ditimpa.
+if (lead) {
+  const message = lead.querySelector('textarea[name="message"]')
+  document.querySelectorAll('[data-plan]').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (!message.value.trim()) message.value = lead.dataset.planText.replace('{plan}', link.dataset.plan)
+    })
+  })
+}
+
+// ── 3. Tur demo ────────────────────────────────────────────────────────────
+// Pola tab: satu langkah terpilih, panelnya terlihat, sisanya `hidden`.
+// Panah berpindah langkah (fokus berkeliling), Home/End ke ujung.
+document.querySelectorAll('[data-tour]').forEach((tour) => {
+  const tabs = [...tour.querySelectorAll('[role="tab"]')]
+  const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')))
+
+  const select = (index, focus) => {
+    tabs.forEach((tab, i) => {
+      const on = i === index
+      tab.setAttribute('aria-selected', String(on))
+      tab.tabIndex = on ? 0 : -1
+      panels[i].hidden = !on
+    })
+    if (focus) tabs[index].focus()
+    // Di layar sempit daftar langkah digeser menyamping: bawa yang terpilih ke tampak.
+    tabs[index].scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(i))
+    tab.addEventListener('keydown', (e) => {
+      const last = tabs.length - 1
+      const to = {
+        ArrowDown: i === last ? 0 : i + 1, ArrowRight: i === last ? 0 : i + 1,
+        ArrowUp: i === 0 ? last : i - 1, ArrowLeft: i === 0 ? last : i - 1,
+        Home: 0, End: last,
+      }[e.key]
+      if (to === undefined) return
+      e.preventDefault()
+      select(to, true)
+    })
+  })
+
+  panels.forEach((panel, i) => {
+    panel.querySelector('[data-tour-next]')?.addEventListener('click', () => select(i + 1, true))
+  })
+})
+
+// ── 4. Kartu miring ────────────────────────────────────────────────────────
 // Hanya untuk perangkat berkursor: di layar sentuh tidak ada posisi kursor
 // untuk diikuti. Kemiringan dimatikan bila pengunjung meminta gerak dikurangi;
 // sorotan cahayanya tetap, karena itu bukan gerak spasial.

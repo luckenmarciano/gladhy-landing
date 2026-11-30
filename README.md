@@ -47,8 +47,24 @@ src/
 public/              robots.txt, ikon
 ```
 
-Urutan beranda: Hero → Produk (bento fitur) → Cara kerja → Sebelum/sesudah →
-Verifikasi → Solusi → Paket → FAQ → Kontak.
+## Beranda: jelaskan, demo, ajak daftar
+
+Beranda disusun dalam tiga babak, dan tiap bagian hanya ada bila melayani
+salah satunya (urutannya di `src/components/Home.astro`):
+
+| Babak | Bagian | Ajakan di ujungnya |
+|---|---|---|
+| **Jelaskan** | Hero → Sebelum/sesudah → Cara kerja → tiga fitur inti | "Lihat demonya" |
+| **Demo** | Tur lima langkah (QR sesi → pindai → posttest → terbit sertifikat → verifikasi publik) → kotak verifikasi sertifikat | "Daftarkan lembaga" |
+| **Ajak daftar** | Paket → empat pertanyaan sebelum mendaftar → formulir pengajuan | Kirim pengajuan / WhatsApp |
+
+"Daftar" di sini berarti **mengajukan pendaftaran**: lembaga tetap disiapkan
+oleh tim, bukan mendaftar sendiri. Tombol "Pilih paket ini" mengisi pesan
+formulir dengan nama paketnya.
+
+Tur demo (`src/sections/Tour.astro`) memakai pola tab: daftar langkah adalah
+`tablist`, layarnya `tabpanel`, bisa dijalankan dengan tombol panah. Layarnya
+digambar dengan HTML/CSS dari data contoh.
 
 ## Dua bahasa
 
@@ -80,12 +96,13 @@ Gerak dibatasi pada lima efek di PRD §6.2. Tiga aturan yang dijaga:
 
 ## JavaScript
 
-`src/scripts/site.js` melakukan tiga hal, semuanya peningkatan:
+`src/scripts/site.js` melakukan empat hal, semuanya peningkatan:
 
 | Tanpa JavaScript | Dengan JavaScript |
 |---|---|
 | "Masuk" membuka `app.gladhy.co.id` | Dialog menanyakan nama singkat lembaga, lalu membuka `{slug}.gladhy.co.id` |
 | Formulir kontak menampilkan arahan ke WhatsApp | Formulir mengirim JSON ke `/api/v1/leads` |
+| Kelima layar tur demo tampil berurutan | Satu layar tampil; langkah dipilih dengan klik atau panah |
 | Kartu fitur diam | Kartu miring tipis + sorotan mengikuti kursor |
 
 Verifikasi sertifikat adalah formulir GET biasa ke aplikasi
@@ -158,8 +175,13 @@ di CI) dijadwalkan di fase 2.
 - **Logo klien, testimoni, angka pemakaian, harga, angka sebelum/sesudah.**
   Bagiannya tidak dirender sampai datanya nyata; jangan diisi angka pengisi.
 - **Halaman selain beranda** (`/fitur`, `/paket`, `/kontak`, `/verifikasi`,
-  `/solusi/*`, `/keamanan`, kebijakan privasi): fase 2 dan 3. Kartu Solusi
-  belum berupa tautan karena halamannya belum ada.
+  `/solusi/*`, `/keamanan`, kebijakan privasi): fase 2 dan 3. Kartu Solusi dan
+  kartu fitur AI/branding dikeluarkan dari beranda sampai halamannya ada; tiga
+  pertanyaan FAQ lainnya tetap tersimpan di `copy.js`.
+- **Nomor sertifikat contoh** di kotak verifikasi: butuh satu sertifikat
+  contoh yang nyata di aplikasi supaya pengunjung punya nomor untuk dicoba.
+- **Pendaftaran mandiri** (lembaga langsung mendapat subdomain): keputusan
+  bisnis dan pekerjaan backend, bukan bagian dari landing.
 - **Field formulir tambahan** (WhatsApp, industri, jumlah peserta, UTM,
   persetujuan): menunggu PR backend untuk `/api/v1/leads`.
 - **Analitik** dan **header CSP** di Caddy.

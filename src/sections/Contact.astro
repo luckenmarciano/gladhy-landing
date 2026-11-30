@@ -18,10 +18,11 @@ const wa = whatsappLink(c.waText)
     <div class="contact-copy">
       <h2 class="h2">{c.title}</h2>
       <p>{c.lead}</p>
+      <ol class="contact-steps">{c.steps.map((step, i) => <li><b>{i + 1}</b>{step}</li>)}</ol>
       {wa && <a class="btn btn-wa" href={wa} target="_blank" rel="noopener noreferrer">{c.wa} <span aria-hidden="true">→</span></a>}
     </div>
 
-    <form class="form" id="lead-form" aria-labelledby="lead-title" data-endpoint={`${API_BASE}/api/v1/leads`} data-sending={c.sending} data-error={c.errGeneric}>
+    <form class="form" id="lead-form" aria-labelledby="lead-title" data-endpoint={`${API_BASE}/api/v1/leads`} data-sending={c.sending} data-error={c.errGeneric} data-plan-text={c.planText}>
       <p class="eyebrow full" id="lead-title">{c.formTitle}</p>
       <div class="field">
         <label for="lead-name">{c.name}</label>

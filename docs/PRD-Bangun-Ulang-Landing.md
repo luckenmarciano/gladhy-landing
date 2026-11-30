@@ -56,7 +56,7 @@ tujuan yang benar tanpa mengganggu alur penjualan.
 
 | URL | Isi | Prioritas |
 |---|---|---|
-| `/` (id) dan `/en/` | Beranda: hero, masalah, alur 3 langkah, tur produk, bukti, paket ringkas, CTA | P0 |
+| `/` (id) dan `/en/` | Beranda dalam tiga babak: **jelaskan** (hero, sebelum/sesudah, alur 3 langkah, tiga fitur inti), **demo** (tur lima langkah, kotak verifikasi), **ajak daftar** (paket, FAQ pra-daftar, formulir pengajuan). Bukti sosial menyusul di babak 1 setelah datanya ada. | P0 |
 | `/fitur/` | Detail per kemampuan (kursus, ujian & learning gain, absensi QR, sertifikat, AI Assistant, simulasi, Zoom, branding) dengan jangkar per bagian | P0 |
 | `/paket/` | Tabel paket lengkap + FAQ harga | P0 |
 | `/kontak/` | Formulir + WhatsApp + jadwal demo | P0 |

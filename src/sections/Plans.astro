@@ -45,7 +45,7 @@ const cards = PLANS.map((plan, i) => {
             {plan.base.map((row) => <li>{row}</li>)}
             {plan.added.map((row) => <li class="plus">{row}</li>)}
           </ul>
-          <a class:list={['btn', plan.featured ? 'btn-white' : 'btn-ghost']} href="#contact">{p.cta}</a>
+          <a class:list={['btn', plan.featured ? 'btn-white' : 'btn-ghost']} href="#contact" data-plan={plan.label}>{p.cta}</a>
         </article>
       ))}
     </div>
