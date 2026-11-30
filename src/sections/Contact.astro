@@ -1,5 +1,5 @@
 ---
-import { API_BASE, whatsappLink } from '../config.js'
+import { API_BASE, whatsappLink, localePath } from '../config.js'
 import { T } from '../i18n/copy.js'
 
 /**
@@ -14,7 +14,7 @@ import { T } from '../i18n/copy.js'
  * Pengirimannya ada di src/scripts/site.js. Tanpa JavaScript formulir tidak
  * bisa mengirim JSON, jadi <noscript> mengarahkan ke WhatsApp.
  */
-const { t } = Astro.props
+const { t, lang } = Astro.props
 const c = t.contact
 const wa = whatsappLink(c.waText)
 const nilai = T.id.contact
@@ -70,7 +70,7 @@ const nilai = T.id.contact
       </div>
       <div class="field field-check full">
         <input id="lead-consent" name="consent" type="checkbox" required />
-        <label for="lead-consent">{c.consent}</label>
+        <label for="lead-consent">{c.consent} <a href={localePath(lang, 'kebijakan-privasi')}>{c.consentLink}</a>.</label>
       </div>
       <p class="form-status full" role="status" aria-live="polite"></p>
       <noscript><p class="form-status full" data-kind="error">{c.noscript}</p></noscript>

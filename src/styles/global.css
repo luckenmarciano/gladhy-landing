@@ -550,6 +550,26 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .footer-cols a:hover { color: var(--white); }
 .footer-legal { margin-top: 40px; font-size: 13px; }
 
+.footer-legal a { color: var(--text-3); }
+.footer-legal a:hover { color: var(--white); }
+.field-check label a { color: var(--amber); }
+
+/* ── Halaman teks (kebijakan privasi) ──────────────────────────────────── */
+.prose-page { padding: 150px 24px 100px; }
+.prose { max-width: 720px; margin-inline: auto; color: var(--text-2); font-size: 17px; line-height: 1.7; }
+.prose .h2 { margin-bottom: 12px; }
+.prose-intro { margin-top: 28px; font-size: 19px; color: var(--text); }
+.prose section { margin-top: 44px; }
+.prose h2 { margin-bottom: 12px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; color: var(--white); }
+.prose p + p, .prose ul + p, .prose p + ul { margin-top: 12px; }
+.prose ul { padding-left: 22px; list-style: disc; display: flex; flex-direction: column; gap: 6px; }
+.prose li::marker { color: var(--amber); }
+.contact-list { margin: 16px 0 0; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.contact-list div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding: 14px 20px; border-top: 1px solid var(--line); }
+.contact-list div:first-child { border-top: 0; }
+.contact-list dt { color: var(--text-3); }
+.contact-list dd { margin: 0; font-weight: 500; }
+
 /* ── 404 ───────────────────────────────────────────────────────────────── */
 .lost { min-height: 100vh; display: grid; place-items: center; padding: 120px 24px 80px; text-align: center; }
 .lost > div { display: flex; flex-direction: column; align-items: center; gap: 18px; }

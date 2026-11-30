@@ -130,6 +130,7 @@ berkas `.env`. Nama `VITE_*` dipertahankan dari versi Vite supaya
 | `VITE_APP_URL` | Alamat aplikasi. Bawaan: `https://app.{domain}`. |
 | `VITE_WHATSAPP_NUMBER` | Format internasional, angka saja. Kosong = memakai nomor bawaan di `config.js`. |
 | `VITE_API_URL` | Kosongkan di produksi supaya panggilan bersifat relatif. |
+| `VITE_CONTACT_EMAIL` | Alamat kontak resmi. Bawaan: `info@gladhy.co.id`. |
 
 `site` di `astro.config.mjs` (`https://gladhy.co.id`) dipakai untuk canonical,
 hreflang, sitemap, dan alamat gambar OG.
@@ -182,8 +183,9 @@ di CI) dijadwalkan di fase 2.
   contoh yang nyata di aplikasi supaya pengunjung punya nomor untuk dicoba.
 - **Pendaftaran mandiri** (lembaga langsung mendapat subdomain): keputusan
   bisnis dan pekerjaan backend, bukan bagian dari landing.
-- **Halaman kebijakan privasi.** Formulir sudah punya kotak persetujuan dengan
-  kalimat singkat, tetapi belum menaut ke kebijakan lengkap: halamannya butuh
-  nama badan hukum dan kontak resmi yang belum ada.
+- **Nama badan hukum di kebijakan privasi.** Halaman `/kebijakan-privasi/`
+  sudah ada dan ditaut dari kotak persetujuan, tetapi pengendali datanya baru
+  disebut "Gladhy". Isinya (`src/i18n/privacy.js`) draf kerja yang harus cocok
+  dengan perilaku situs dan perlu ditinjau sebelum dijadikan acuan hukum.
 - **Analitik** dan **header CSP** di Caddy.
 - Mockup memakai nama dan angka contoh; jangan diganti data lembaga sungguhan.
