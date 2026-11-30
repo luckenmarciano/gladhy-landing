@@ -4,11 +4,11 @@
  * layar, dan isinya ikut ditemukan Ctrl+F, tanpa satu baris JavaScript.
  * `name` yang sama membuat hanya satu yang terbuka.
  */
-const { t, items = t.faq.items } = Astro.props
+const { t, items = t.faq.items, title = t.faq.title } = Astro.props
 ---
 <section class="section section-roomy" id="faq" aria-labelledby="faq-title">
   <div class="faq">
-    <h2 class="h2 reveal" id="faq-title">{t.faq.title}</h2>
+    <h2 class="h2 reveal" id="faq-title">{title}</h2>
     <div class="faq-list">
       {items.map((item, i) => (
         <details class="reveal" name="faq" open={i === 0}>

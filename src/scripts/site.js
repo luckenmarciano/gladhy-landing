@@ -135,6 +135,11 @@ if (lead) {
 // pengunjung tidak ditimpa.
 if (lead) {
   const message = lead.querySelector('textarea[name="message"]')
+  // Datang dari tombol "Pilih" di /paket/: nama paketnya ikut di alamat.
+  const dariAlamat = new URLSearchParams(window.location.search).get('paket')
+  if (dariAlamat && !message.value.trim()) {
+    message.value = lead.dataset.planText.replace('{plan}', dariAlamat.slice(0, 60))
+  }
   document.querySelectorAll('[data-plan]').forEach((link) => {
     link.addEventListener('click', () => {
       if (!message.value.trim()) message.value = lead.dataset.planText.replace('{plan}', link.dataset.plan)

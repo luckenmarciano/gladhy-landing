@@ -570,6 +570,59 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .contact-list dt { color: var(--text-3); }
 .contact-list dd { margin: 0; font-weight: 500; }
 
+.chips .chip-link { border-color: transparent; padding-inline: 4px; }
+.chips .chip-link a { font-weight: 600; text-decoration: none; }
+.plans-note a { white-space: nowrap; }
+
+/* ── Halaman selain beranda ────────────────────────────────────────────── */
+.page-head { padding: 150px 24px 20px; }
+.page-head .h2 { max-width: 760px; }
+.page-head .lead { max-width: 640px; }
+.page-links { margin-top: 20px; font-size: 15px; font-weight: 600; }
+.page-links a { text-decoration: none; }
+.page-verify { padding-top: 70px; }
+
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.feature { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 110px; }
+.feature h2, .card-title { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; color: var(--white); }
+.feature p, .feature h2 { margin: 0; }
+.feature .plan-tag { align-self: flex-start; margin-bottom: 6px; }
+.plan-tag-all { background: rgb(255 255 255 / 0.06); color: var(--text-2); }
+.feature ul { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--text-2); }
+.feature li { display: flex; gap: 10px; align-items: baseline; }
+.feature li::before { content: ''; flex: none; width: 5px; height: 5px; border-radius: 999px; background: var(--amber); translate: 0 -2px; }
+.feature:target { border-color: rgb(242 184 92 / 0.55); }
+
+/* Tabel paket: menggulir di dalam kotaknya sendiri, bukan menggeser halaman. */
+/* position: relative menjadikan kotak ini acuan bagi teks .sr-only di dalam sel.
+   Tanpa itu teks tersembunyi tersebut lolos dari kotak gulir dan melebarkan
+   halaman di layar sempit. */
+.table-scroll { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: 24px; background: var(--card); }
+.compare-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; }
+.compare-table th, .compare-table td { padding: 16px 20px; text-align: center; border-top: 1px solid var(--line); }
+.compare-table thead th { border-top: 0; padding-block: 22px; font-size: 16px; font-weight: 600; color: var(--white); vertical-align: bottom; }
+.compare-table th:first-child { text-align: left; font-weight: 400; color: var(--text-2); }
+.compare-table thead th:first-child { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+.compare-table .featured { background: rgb(242 184 92 / 0.06); }
+.compare-table thead .plan-tag { display: block; width: fit-content; margin: 8px auto 0; font-weight: 500; }
+.compare-table .mono { color: var(--white); }
+.compare-table .yes { display: inline-block; width: 7px; height: 13px; border: solid var(--amber); border-width: 0 2px 2px 0; rotate: 45deg; }
+.compare-table .no { color: var(--text-4); }
+.compare-table tfoot td { padding-block: 22px; }
+.price-note { margin-top: 24px; padding: 28px 32px; border: 1px solid var(--line); border-radius: 24px; background: var(--raise); }
+.price-note h2 { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; color: var(--white); }
+.price-note p { margin-top: 8px; max-width: 640px; color: var(--text-2); }
+
+.cta-band {
+  display: flex; flex-wrap: wrap; gap: 28px 48px; align-items: center; justify-content: space-between;
+  padding: clamp(28px, 4vw, 56px); margin-bottom: 40px; border: 1px solid rgb(255 255 255 / 0.1); border-radius: 32px;
+  background-color: var(--raise);
+  background-image: radial-gradient(ellipse 600px 400px at 0% 0%, rgb(232 150 58 / 0.2), transparent 70%);
+}
+.cta-band > div:first-child { flex: 1 1 420px; min-width: 0; }
+.cta-band .h2 { font-size: clamp(28px, 3.2vw, 40px); }
+.cta-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
 /* ── 404 ───────────────────────────────────────────────────────────────── */
 .lost { min-height: 100vh; display: grid; place-items: center; padding: 120px 24px 80px; text-align: center; }
 .lost > div { display: flex; flex-direction: column; align-items: center; gap: 18px; }

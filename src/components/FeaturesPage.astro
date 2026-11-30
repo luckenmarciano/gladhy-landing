@@ -1,0 +1,51 @@
+---
+import Shell from './Shell.astro'
+import { PAGES } from '../i18n/pages.js'
+import { PLANS } from '../data/plans.js'
+import { localePath } from '../config.js'
+
+/**
+ * /fitur/ — satu kartu per kemampuan, masing-masing dengan jangkar sendiri
+ * (#absensi, #sertifikat, ...) supaya bisa ditaut langsung.
+ *
+ * Label paket tiap kartu dihitung dari src/data/plans.js: paket pertama yang
+ * menyalakan fitur itu. Tidak ditulis tangan, supaya tidak menyimpang saat
+ * isi paket berubah.
+ */
+const { lang } = Astro.props
+const p = PAGES[lang].features
+const last = PLANS[PLANS.length - 1]
+
+function tag(gate) {
+  if (!gate) return { text: p.allPlans, gated: false }
+  const first = PLANS.find((plan) => plan.features[gate])
+  // Paket teratas tidak punya "mulai": tidak ada yang di atasnya.
+  return { text: first === last ? first.label : `${p.from} ${first.label}`, gated: true }
+}
+---
+<Shell lang={lang} path={p.path} title={p.metaTitle} description={p.description}>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">{p.eyebrow}</p>
+      <h1 class="h2">{p.title}</h1>
+      <p class="lead">{p.lead}</p>
+      <p class="page-links"><a href={localePath(lang, 'paket')}>{p.comparePlans} →</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap feature-grid">
+      {p.items.map((item) => {
+        const label = tag(item.gate)
+        return (
+          <article class="card feature reveal" id={item.id}>
+            <p class:list={['plan-tag', !label.gated && 'plan-tag-all']}>{label.text}</p>
+            <h2>{item.t}</h2>
+            <p>{item.d}</p>
+            <ul>{item.points.map((point) => <li>{point}</li>)}</ul>
+          </article>
+        )
+      })}
+    </div>
+  </section>
+</Shell>

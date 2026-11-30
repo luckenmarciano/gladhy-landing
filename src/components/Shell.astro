@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro'
+import Nav from './Nav.astro'
+import Footer from './Footer.astro'
+import SignInDialog from './SignInDialog.astro'
+import { T } from '../i18n/copy.js'
+import { PAGES } from '../i18n/pages.js'
+import { localePath } from '../config.js'
+
+/**
+ * Kerangka halaman selain beranda: navigasi, isi, ajakan penutup, footer.
+ *
+ * Tiap halaman berakhir dengan ajakan yang sama ("Daftarkan lembaga"), karena
+ * pengunjung yang masuk lewat pencarian bisa mendarat di halaman mana pun dan
+ * tidak pernah melihat formulir di beranda. `cta={false}` mematikannya.
+ */
+const { lang, path, title, description, cta = true } = Astro.props
+const t = T[lang]
+const c = PAGES[lang].cta
+const home = localePath(lang)
+---
+<Base lang={lang} path={path} title={title} description={description}>
+  <slot name="head" slot="head" />
+  <Nav t={t} lang={lang} path={path} home={home} />
+  <main id="main" class="page">
+    <slot />
+    {cta && (
+      <section class="section" aria-labelledby="cta-title">
+        <div class="wrap cta-band">
+          <div>
+            <h2 class="h2" id="cta-title">{c.title}</h2>
+            <p class="lead">{c.lead}</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-lg btn-white" href={`${home}#contact`}>{c.go}</a>
+            <a class="btn btn-lg btn-ghost" href={`${home}#demo`}>{c.demo}</a>
+          </div>
+        </div>
+      </section>
+    )}
+  </main>
+  <Footer t={t} lang={lang} home={home} />
+  <SignInDialog t={t} />
+</Base>

@@ -1,5 +1,6 @@
 ---
 import { PLANS, FEATURE_ORDER } from '../data/plans.js'
+import { localePath } from '../config.js'
 
 /**
  * Tiga paket. Kapasitas dan fitur dibaca dari src/data/plans.js (salinan
@@ -9,7 +10,7 @@ import { PLANS, FEATURE_ORDER } from '../data/plans.js'
  * Tiap kartu hanya menyebut fitur yang BARU di paket itu; sisanya diringkas
  * "Semua di <paket sebelumnya>".
  */
-const { t } = Astro.props
+const { t, lang } = Astro.props
 const p = t.plans
 const num = (n) => n.toLocaleString('id-ID')
 
@@ -49,6 +50,6 @@ const cards = PLANS.map((plan, i) => {
         </article>
       ))}
     </div>
-    <p class="plans-note">{p.note}</p>
+    <p class="plans-note">{p.note} <a href={localePath(lang, 'paket')}>{p.compare} →</a></p>
   </div>
 </section>

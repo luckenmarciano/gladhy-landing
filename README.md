@@ -66,6 +66,20 @@ Tur demo (`src/sections/Tour.astro`) memakai pola tab: daftar langkah adalah
 `tablist`, layarnya `tabpanel`, bisa dijalankan dengan tombol panah. Layarnya
 digambar dengan HTML/CSS dari data contoh.
 
+## Halaman
+
+| Alamat | Isi | Teksnya di |
+|---|---|---|
+| `/` | Beranda tiga babak | `src/i18n/copy.js` |
+| `/fitur/` | Satu kartu per kemampuan, berjangkar (`#absensi`, ...), dengan label paket yang dihitung dari `data/plans.js` | `src/i18n/pages.js` |
+| `/paket/` | Tabel perbandingan lengkap, tanpa harga ("minta penawaran"). Tombol "Pilih" membawa `?paket=…` ke formulir beranda | `src/i18n/pages.js` |
+| `/verifikasi/` | Kotak nomor sertifikat, alamat yang bisa dibagikan | `src/i18n/pages.js` |
+| `/kebijakan-privasi/` | Kebijakan privasi | `src/i18n/privacy.js` |
+
+Semua ada pasangannya di `/en/…` dengan slug yang sama. Halaman selain beranda
+memakai `src/components/Shell.astro`, yang menutup tiap halaman dengan ajakan
+"Daftarkan lembaga".
+
 ## Dua bahasa
 
 Bahasa ada di **alamat**, bukan sakelar di peramban: `/` Indonesia, `/en/`
@@ -175,10 +189,8 @@ di CI) dijadwalkan di fase 2.
 
 - **Logo klien, testimoni, angka pemakaian, harga, angka sebelum/sesudah.**
   Bagiannya tidak dirender sampai datanya nyata; jangan diisi angka pengisi.
-- **Halaman selain beranda** (`/fitur`, `/paket`, `/kontak`, `/verifikasi`,
-  `/solusi/*`, `/keamanan`, kebijakan privasi): fase 2 dan 3. Kartu Solusi dan
-  kartu fitur AI/branding dikeluarkan dari beranda sampai halamannya ada; tiga
-  pertanyaan FAQ lainnya tetap tersimpan di `copy.js`.
+- **Halaman `/kontak`, `/solusi/*`, `/keamanan`, studi kasus, artikel**: belum ada.
+  Kartu Solusi dikeluarkan dari beranda sampai halamannya ada.
 - **Nomor sertifikat contoh** di kotak verifikasi: butuh satu sertifikat
   contoh yang nyata di aplikasi supaya pengunjung punya nomor untuk dicoba.
 - **Pendaftaran mandiri** (lembaga langsung mendapat subdomain): keputusan

@@ -1,0 +1,111 @@
+---
+import Shell from './Shell.astro'
+import Faq from '../sections/Faq.astro'
+import { T } from '../i18n/copy.js'
+import { PAGES } from '../i18n/pages.js'
+import { PLANS, FEATURE_ORDER } from '../data/plans.js'
+import { localePath } from '../config.js'
+
+/**
+ * /paket/ — tabel perbandingan lengkap. Harga tidak ditampilkan: keputusan
+ * pemilik (PRD §9) adalah "minta penawaran".
+ *
+ * Tabel sungguhan (<table> dengan <th scope>), bukan kisi <div>, supaya
+ * pembaca layar bisa menyebut "Paket 2, Live Translate: tidak termasuk". Tanda
+ * centang hanya hiasan; artinya dibawa teks tersembunyi di sebelahnya.
+ *
+ * Tombol "Pilih" membawa nama paket lewat ?paket=… ke formulir di beranda,
+ * yang lalu mengisi pesannya (src/scripts/site.js).
+ */
+const { lang } = Astro.props
+const t = T[lang]
+const p = PAGES[lang].plans
+const home = localePath(lang)
+const num = (n) => (n === null ? p.unlimited : n.toLocaleString('id-ID'))
+
+const rows = [
+  { label: p.participants, cells: PLANS.map((plan) => num(plan.participants)) },
+  { label: p.programs, cells: PLANS.map((plan) => num(plan.programs)) },
+  { label: p.core, cells: PLANS.map(() => true) },
+  { label: p.library, cells: PLANS.map(() => true) },
+  { label: p.branding, cells: PLANS.map(() => true) },
+  ...FEATURE_ORDER.map((key) => ({ label: t.plans.rows[key], cells: PLANS.map((plan) => plan.features[key]) })),
+]
+
+// Pertanyaan yang relevan di halaman harga: biaya, cara daftar, alamat sendiri.
+const faq = [6, 0, 1].map((i) => t.faq.items[i])
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: lang,
+  mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })),
+}
+---
+<Shell lang={lang} path={p.path} title={p.metaTitle} description={p.description}>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">{p.eyebrow}</p>
+      <h1 class="h2">{p.title}</h1>
+      <p class="lead">{p.lead}</p>
+      <p class="page-links"><a href={localePath(lang, 'fitur')}>{p.allFeatures} →</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="table-scroll" role="region" aria-label={p.caption} tabindex="0">
+        <table class="compare-table">
+          <caption class="sr-only">{p.caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{p.feature}</th>
+              {PLANS.map((plan) => (
+                <th scope="col" class:list={[plan.featured && 'featured']}>
+                  {plan.label}
+                  {plan.featured && <span class="plan-tag">{t.plans.popular}</span>}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr>
+                <th scope="row">{row.label}</th>
+                {row.cells.map((cell, i) => (
+                  <td class:list={[PLANS[i].featured && 'featured']}>
+                    {typeof cell === 'string'
+                      ? <span class="mono">{cell}</span>
+                      : cell
+                        ? <><span class="yes" aria-hidden="true"></span><span class="sr-only">{p.yes}</span></>
+                        : <><span class="no" aria-hidden="true">—</span><span class="sr-only">{p.no}</span></>}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td></td>
+              {PLANS.map((plan) => (
+                <td class:list={[plan.featured && 'featured']}>
+                  <a class:list={['btn', plan.featured ? 'btn-white' : 'btn-ghost']} href={`${home}?paket=${encodeURIComponent(plan.label)}#contact`}>
+                    {p.choose} <span class="sr-only">{plan.label}</span>
+                  </a>
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="price-note">
+        <h2>{p.priceTitle}</h2>
+        <p>{p.priceBody}</p>
+      </div>
+    </div>
+  </section>
+
+  <Faq t={t} items={faq} title={p.faqTitle} />
+</Shell>
