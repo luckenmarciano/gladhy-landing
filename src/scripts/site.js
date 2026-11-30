@@ -56,6 +56,29 @@ if (dialog && typeof dialog.showModal === 'function') {
 // ── 2. Formulir kontak ─────────────────────────────────────────────────────
 const lead = document.getElementById('lead-form')
 
+// Dari kanal mana pengunjung datang. Parameter UTM hanya ada di alamat
+// kedatangan pertama, dan hilang begitu pengunjung berganti bahasa, jadi
+// disimpan untuk sesi tab ini. Penyimpanan bisa diblokir (mode privat): kalau
+// begitu, yang terpakai hanya parameter di alamat saat ini.
+const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']
+
+function asalKunjungan() {
+  const dariAlamat = {}
+  const query = new URLSearchParams(window.location.search)
+  UTM.forEach((key) => {
+    const value = query.get(key)
+    if (value) dariAlamat[key] = value.slice(0, 120)
+  })
+  try {
+    if (Object.keys(dariAlamat).length) sessionStorage.setItem('gladhy.utm', JSON.stringify(dariAlamat))
+    return JSON.parse(sessionStorage.getItem('gladhy.utm') || '{}')
+  } catch {
+    return dariAlamat
+  }
+}
+
+const utm = asalKunjungan()
+
 if (lead) {
   const status = lead.querySelector('.form-status')
   const button = lead.querySelector('button[type="submit"]')
@@ -84,7 +107,11 @@ if (lead) {
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(lead))),
+        body: JSON.stringify({
+          ...Object.fromEntries(new FormData(lead)),
+          ...utm,
+          source_page: window.location.pathname,
+        }),
       })
       if (!res.ok) {
         // API menjelaskan pembatasan dan gangguan dengan kalimat yang bisa
@@ -94,7 +121,7 @@ if (lead) {
         return
       }
       const done = document.getElementById('lead-done')
-      lead.querySelectorAll('.field, .form-status, button[type="submit"]').forEach((el) => { el.hidden = true })
+      lead.querySelectorAll('.field, .eyebrow, .form-status, button[type="submit"]').forEach((el) => { el.hidden = true })
       done.hidden = false
       done.focus()
     } catch {

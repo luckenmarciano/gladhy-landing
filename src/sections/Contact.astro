@@ -1,10 +1,15 @@
 ---
 import { API_BASE, whatsappLink } from '../config.js'
+import { T } from '../i18n/copy.js'
 
 /**
- * Formulir prospek. Field-nya sama dengan yang diterima /api/v1/leads hari
- * ini (name, institution, email, message, + jebakan bot `website`); field
- * tambahan di PRD §4.2 F2 menunggu PR backend.
+ * Formulir pengajuan. Field-nya mengikuti skema /api/v1/leads di backend
+ * (gladhy-backend/src/routes/leads.js): empat field wajib, lalu WhatsApp,
+ * industri, dan jumlah peserta yang opsional, kotak persetujuan, dan jebakan
+ * bot `website`. UTM dan halaman asal ditambahkan skrip saat mengirim.
+ *
+ * Pilihan industri dan jumlah peserta dikirim dalam bahasa Indonesia apa pun
+ * bahasa halamannya, karena yang membaca emailnya adalah tim.
  *
  * Pengirimannya ada di src/scripts/site.js. Tanpa JavaScript formulir tidak
  * bisa mengirim JSON, jadi <noscript> mengarahkan ke WhatsApp.
@@ -12,6 +17,7 @@ import { API_BASE, whatsappLink } from '../config.js'
 const { t } = Astro.props
 const c = t.contact
 const wa = whatsappLink(c.waText)
+const nilai = T.id.contact
 ---
 <section class="section" id="contact" style="padding-bottom: 100px">
   <div class="wrap contact-box">
@@ -36,6 +42,24 @@ const wa = whatsappLink(c.waText)
         <label for="lead-email">{c.email}</label>
         <input id="lead-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="200" />
       </div>
+      <div class="field">
+        <label for="lead-phone">{c.phone} <span>({c.optional})</span></label>
+        <input id="lead-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9+\(\)\-.\s]{6,30}" maxlength="30" />
+      </div>
+      <div class="field">
+        <label for="lead-industry">{c.industry} <span>({c.optional})</span></label>
+        <select id="lead-industry" name="industry">
+          <option value="">{c.choose}</option>
+          {c.industries.map((label, i) => <option value={nilai.industries[i]}>{label}</option>)}
+        </select>
+      </div>
+      <div class="field full">
+        <label for="lead-range">{c.range} <span>({c.optional})</span></label>
+        <select id="lead-range" name="participants_range">
+          <option value="">{c.choose}</option>
+          {c.ranges.map((label, i) => <option value={nilai.ranges[i]}>{label}</option>)}
+        </select>
+      </div>
       <div class="field full">
         <label for="lead-message">{c.message}</label>
         <textarea id="lead-message" name="message" rows="4" required minlength="5" maxlength="2000"></textarea>
@@ -43,6 +67,10 @@ const wa = whatsappLink(c.waText)
       <div class="trap" aria-hidden="true">
         <label for="lead-website">Website</label>
         <input id="lead-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <div class="field field-check full">
+        <input id="lead-consent" name="consent" type="checkbox" required />
+        <label for="lead-consent">{c.consent}</label>
       </div>
       <p class="form-status full" role="status" aria-live="polite"></p>
       <noscript><p class="form-status full" data-kind="error">{c.noscript}</p></noscript>
