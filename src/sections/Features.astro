@@ -1,5 +1,6 @@
 ---
 import Qr from '../components/Qr.astro'
+import { localePath } from '../config.js'
 
 /**
  * Tiga kemampuan inti, lalu daftar singkat sisanya. Beranda hanya memuat tiga
@@ -10,7 +11,7 @@ import Qr from '../components/Qr.astro'
  * layar apa pun, ikut diterjemahkan, dan tidak menambah permintaan jaringan.
  * `data-tilt` menandai kartu yang boleh miring mengikuti kursor.
  */
-const { t } = Astro.props
+const { t, lang } = Astro.props
 const f = t.features
 ---
 <section class="section" id="features">
@@ -67,7 +68,10 @@ const f = t.features
           <h3>{f.more.t}</h3>
           <p>{f.more.d}</p>
         </div>
-        <ul class="chips">{f.more.chips.map((c) => <li>{c}</li>)}</ul>
+        <ul class="chips">
+          {f.more.chips.map((c) => <li>{c}</li>)}
+          <li class="chip-link"><a href={localePath(lang, 'fitur')}>{f.all} →</a></li>
+        </ul>
       </article>
     </div>
 

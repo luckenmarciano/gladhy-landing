@@ -77,6 +77,7 @@ export const T = {
         chips: ['Kursus & modul', 'Simulasi interaktif', 'AI Assistant dari dokumen Anda', 'Sesi Zoom otomatis', 'Subdomain & warna lembaga', 'Doc Library', 'Live Translate', 'Laporan & ekspor'],
       },
       next: 'Lihat demonya',
+      all: 'Semua fitur',
     },
 
     workflow: {
@@ -140,6 +141,7 @@ export const T = {
       title: 'Sesuai ukuran lembaga Anda',
       lead: 'Fitur inti ada di semua paket. Yang membedakan kapasitas dan kemampuan lanjutan.',
       popular: 'Paling banyak dipilih',
+      compare: 'Bandingkan paket selengkapnya',
       cta: 'Pilih paket ini',
       participants: 'peserta', programs: 'program',
       unlimited: 'Peserta & program tanpa batas',
@@ -288,6 +290,7 @@ export const T = {
         chips: ['Courses & modules', 'Interactive simulations', 'AI Assistant on your documents', 'Automatic Zoom sessions', 'Your subdomain & colours', 'Doc Library', 'Live Translate', 'Reports & export'],
       },
       next: 'See the demo',
+      all: 'All features',
     },
 
     workflow: {
@@ -351,6 +354,7 @@ export const T = {
       title: 'Sized to your institution',
       lead: 'Core features are in every plan. Capacity and advanced capabilities set them apart.',
       popular: 'Most chosen',
+      compare: 'Compare plans in full',
       cta: 'Choose this plan',
       participants: 'participants', programs: 'programmes',
       unlimited: 'Unlimited participants & programmes',
