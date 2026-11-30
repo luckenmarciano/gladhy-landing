@@ -1,8 +1,8 @@
 ---
 import Mark from './Mark.astro'
-import { APP_URL, whatsappLink } from '../config.js'
+import { APP_URL, CONTACT_EMAIL, whatsappLink, localePath } from '../config.js'
 
-const { t, home = '' } = Astro.props
+const { t, lang = 'id', home = '' } = Astro.props
 const wa = whatsappLink(t.contact.waText)
 const year = new Date().getFullYear()
 ---
@@ -25,10 +25,11 @@ const year = new Date().getFullYear()
           <b>{t.footer.contact}</b>
           <a href={`${home}#contact`}>{t.nav.cta}</a>
           {wa && <a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           <a href={APP_URL} data-signin>{t.nav.signIn}</a>
         </div>
       </div>
     </div>
-    <p class="footer-legal">© {year} Gladhy. {t.footer.rights}</p>
+    <p class="footer-legal">© {year} Gladhy. {t.footer.rights} · <a href={localePath(lang, 'kebijakan-privasi')}>{t.footer.privacy}</a></p>
   </div>
 </footer>

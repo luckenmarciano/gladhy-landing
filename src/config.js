@@ -23,6 +23,12 @@ export const APP_URL = env.VITE_APP_URL || `https://app.${PLATFORM_DOMAIN}`
 // variabel yang terlupa tidak boleh diam-diam menghapus tombol kontak.
 export const WHATSAPP_NUMBER = env.VITE_WHATSAPP_NUMBER || '6281113031509'
 
+// Nomor yang sama, ditulis untuk dibaca orang: +62 811-1303-1509.
+export const PHONE_DISPLAY = WHATSAPP_NUMBER.replace(/^(\d{2})(\d{3})(\d{4})(\d+)$/, '+$1 $2-$3-$4')
+
+// Alamat resmi untuk pertanyaan umum dan permintaan terkait data pribadi.
+export const CONTACT_EMAIL = env.VITE_CONTACT_EMAIL || 'info@gladhy.co.id'
+
 // Kosong di produksi: panggilan relatif, satu origin dengan halaman.
 export const API_BASE = env.VITE_API_URL || ''
 

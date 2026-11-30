@@ -177,6 +177,15 @@ export const T = {
       steps: ['Anda mengirim pengajuan', 'Kami membalas dengan penawaran', 'Lembaga Anda kami siapkan'],
       formTitle: 'Ajukan pendaftaran',
       planText: 'Saya tertarik dengan {plan}.',
+      phone: 'WhatsApp',
+      optional: 'opsional',
+      industry: 'Industri',
+      range: 'Peserta per tahun',
+      choose: 'Pilih…',
+      industries: ['K3 & keselamatan', 'Pertambangan & industri', 'LPK & training center', 'Lainnya'],
+      ranges: ['Di bawah 50', '50–250', '250–1.000', 'Di atas 1.000'],
+      consent: 'Saya setuju data ini dipakai tim Gladhy untuk menghubungi saya tentang pengajuan ini, sesuai',
+      consentLink: 'Kebijakan Privasi',
       wa: 'Atau chat di WhatsApp',
       waText: 'Halo, saya ingin tahu lebih lanjut tentang Gladhy.',
       name: 'Nama Anda',
@@ -204,7 +213,7 @@ export const T = {
 
     footer: {
       tagline: 'Platform pelatihan & sertifikasi untuk lembaga di industri apa pun.',
-      product: 'Produk', contact: 'Hubungi',
+      product: 'Produk', contact: 'Hubungi', privacy: 'Kebijakan privasi',
       rights: 'Seluruh hak dilindungi.',
     },
 
@@ -379,6 +388,15 @@ export const T = {
       steps: ['You send a request', 'We reply with a quote', 'We set up your institution'],
       formTitle: 'Request registration',
       planText: 'I am interested in {plan}.',
+      phone: 'WhatsApp',
+      optional: 'optional',
+      industry: 'Industry',
+      range: 'Participants per year',
+      choose: 'Choose…',
+      industries: ['Health & safety', 'Mining & industry', 'Training centre', 'Other'],
+      ranges: ['Under 50', '50–250', '250–1,000', 'Over 1,000'],
+      consent: 'I agree to the Gladhy team using this information to contact me about this request, as set out in the',
+      consentLink: 'Privacy Policy',
       wa: 'Or chat on WhatsApp',
       waText: 'Hello, I would like to know more about Gladhy.',
       name: 'Your name',
@@ -406,7 +424,7 @@ export const T = {
 
     footer: {
       tagline: 'A training & certification platform for institutions in any industry.',
-      product: 'Product', contact: 'Contact',
+      product: 'Product', contact: 'Contact', privacy: 'Privacy policy',
       rights: 'All rights reserved.',
     },
 

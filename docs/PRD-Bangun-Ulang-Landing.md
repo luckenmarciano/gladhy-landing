@@ -249,8 +249,11 @@ Setiap fase = PR terpisah ke `main`, digabung dengan merge commit, deploy oleh p
 
 ## 9. Keputusan yang dibutuhkan
 
+Sudah diputuskan di luar daftar ini: kontak resmi adalah `info@gladhy.co.id` dan nomor WhatsApp yang
+sudah dipakai situs; nama badan hukum untuk kebijakan privasi menyusul.
+
 1. **Kerangka:** Astro (disarankan) atau tetap Vite+React dengan prerender?
-2. **Harga:** tampilkan "mulai dari Rp…" per paket, atau tetap "minta penawaran"?
+2. ~~**Harga**~~ **Diputuskan (30 Nov 2026): tetap "minta penawaran"**, tanpa angka di situs.
 3. **Analitik:** Plausible/Umami *cloud* (tanpa beban VPS, berbayar kecil), Umami *self-hosted* di VPS
    (gratis, menambah beban pada 2 vCPU yang sudah dipakai Postgres + Chromium), atau Cloudflare Web
    Analytics (gratis, perlu DNS lewat Cloudflare)?

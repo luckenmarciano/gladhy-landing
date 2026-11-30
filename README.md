@@ -101,7 +101,7 @@ Gerak dibatasi pada lima efek di PRD §6.2. Tiga aturan yang dijaga:
 | Tanpa JavaScript | Dengan JavaScript |
 |---|---|
 | "Masuk" membuka `app.gladhy.co.id` | Dialog menanyakan nama singkat lembaga, lalu membuka `{slug}.gladhy.co.id` |
-| Formulir kontak menampilkan arahan ke WhatsApp | Formulir mengirim JSON ke `/api/v1/leads` |
+| Formulir kontak menampilkan arahan ke WhatsApp | Formulir mengirim JSON ke `/api/v1/leads`, beserta UTM kedatangan (disimpan per sesi tab) dan halaman asal |
 | Kelima layar tur demo tampil berurutan | Satu layar tampil; langkah dipilih dengan klik atau panah |
 | Kartu fitur diam | Kartu miring tipis + sorotan mengikuti kursor |
 
@@ -130,6 +130,7 @@ berkas `.env`. Nama `VITE_*` dipertahankan dari versi Vite supaya
 | `VITE_APP_URL` | Alamat aplikasi. Bawaan: `https://app.{domain}`. |
 | `VITE_WHATSAPP_NUMBER` | Format internasional, angka saja. Kosong = memakai nomor bawaan di `config.js`. |
 | `VITE_API_URL` | Kosongkan di produksi supaya panggilan bersifat relatif. |
+| `VITE_CONTACT_EMAIL` | Alamat kontak resmi. Bawaan: `info@gladhy.co.id`. |
 
 `site` di `astro.config.mjs` (`https://gladhy.co.id`) dipakai untuk canonical,
 hreflang, sitemap, dan alamat gambar OG.
@@ -182,7 +183,9 @@ di CI) dijadwalkan di fase 2.
   contoh yang nyata di aplikasi supaya pengunjung punya nomor untuk dicoba.
 - **Pendaftaran mandiri** (lembaga langsung mendapat subdomain): keputusan
   bisnis dan pekerjaan backend, bukan bagian dari landing.
-- **Field formulir tambahan** (WhatsApp, industri, jumlah peserta, UTM,
-  persetujuan): menunggu PR backend untuk `/api/v1/leads`.
+- **Nama badan hukum di kebijakan privasi.** Halaman `/kebijakan-privasi/`
+  sudah ada dan ditaut dari kotak persetujuan, tetapi pengendali datanya baru
+  disebut "Gladhy". Isinya (`src/i18n/privacy.js`) draf kerja yang harus cocok
+  dengan perilaku situs dan perlu ditinjau sebelum dijadikan acuan hukum.
 - **Analitik** dan **header CSP** di Caddy.
 - Mockup memakai nama dan angka contoh; jangan diganti data lembaga sungguhan.
