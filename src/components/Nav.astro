@@ -1,0 +1,30 @@
+---
+import Mark from './Mark.astro'
+import { APP_URL, localePath } from '../config.js'
+
+/**
+ * Navigasi pil yang menempel di atas. Tautannya jangkar ke bagian beranda;
+ * `home` diisi '' di beranda dan alamat beranda di halaman lain.
+ *
+ * "Masuk" adalah tautan biasa ke aplikasi. Bila JavaScript jalan, klik itu
+ * dicegat dan dialog pemilihan lembaga yang dibuka (src/scripts/site.js).
+ */
+const { t, lang, path = '', home = '' } = Astro.props
+const other = lang === 'id' ? 'en' : 'id'
+const links = ['workflow', 'features', 'demo', 'plans', 'faq']
+---
+<header class="nav">
+  <a class="brand" href={home || '#top'} aria-label="Gladhy"><Mark /><span>Gladhy</span></a>
+  <nav class="nav-links" aria-label={t.nav.main}>
+    {links.map((id) => <a href={`${home}#${id}`}>{t.nav[id]}</a>)}
+  </nav>
+  <div class="nav-actions">
+    <a class="nav-lang" href={localePath(other, path)} hreflang={other} lang={other} aria-label={t.nav.langSwitch}>
+      <b>{t.nav.langThis}</b> / {t.nav.langOther}
+    </a>
+    <a class="btn btn-plain" href={APP_URL} data-signin>{t.nav.signIn}</a>
+    <a class="btn btn-white" href={`${home}#contact`}>
+      <span class="cta-long">{t.nav.cta}</span><span class="cta-short">{t.nav.ctaShort}</span>
+    </a>
+  </div>
+</header>

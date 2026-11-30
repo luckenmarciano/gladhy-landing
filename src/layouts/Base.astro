@@ -1,0 +1,70 @@
+---
+import '@fontsource-variable/plus-jakarta-sans/wght.css'
+import '@fontsource/jetbrains-mono/400.css'
+import '@fontsource/jetbrains-mono/500.css'
+import '../styles/global.css'
+// Hanya subset Latin yang di-preload: itu yang dipakai judul di atas lipatan.
+import fontUrl from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url'
+import { T } from '../i18n/copy.js'
+import { localePath } from '../config.js'
+
+/**
+ * Kerangka setiap halaman: <head>, tautan lewati-navigasi, garis kemajuan.
+ *
+ * `path` adalah alamat halaman tanpa awalan bahasa ('' untuk beranda). Dari
+ * situ canonical dan pasangan hreflang disusun, supaya mesin pencari tahu
+ * `/` dan `/en/` adalah halaman yang sama dalam dua bahasa.
+ */
+const { lang = 'id', path = '', title, description, noindex = false } = Astro.props
+const t = T[lang]
+const site = Astro.site
+const abs = (p) => new URL(p, site).href
+const pageTitle = title || t.meta.title
+const pageDesc = description || t.meta.description
+const ogImage = abs(`/og/${lang}.png`)
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/gladhy-icon.png" />
+    <link rel="apple-touch-icon" href="/gladhy-icon.png" />
+    <meta name="theme-color" content="#07090f" />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    {!noindex && (
+      <>
+        <link rel="canonical" href={abs(localePath(lang, path))} />
+        <link rel="alternate" hreflang="id" href={abs(localePath('id', path))} />
+        <link rel="alternate" hreflang="en" href={abs(localePath('en', path))} />
+        <link rel="alternate" hreflang="x-default" href={abs(localePath('id', path))} />
+      </>
+    )}
+
+    <!-- Pratinjau saat tautan dibagikan di WhatsApp, LinkedIn, atau Slack. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Gladhy" />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'id_ID'} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
+    <meta property="og:url" content={abs(localePath(lang, path))} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.nav.skip}</a>
+    <div class="progress" aria-hidden="true"></div>
+    <slot />
+    <script src="../scripts/site.js"></script>
+  </body>
+</html>

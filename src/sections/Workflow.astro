@@ -1,0 +1,42 @@
+---
+// Masalahnya dulu (sebelum/sesudah), baru cara kerjanya dalam tiga langkah.
+//
+// Perbandingan sengaja tanpa angka waktu ("3 hari → 10 menit"): angka itu baru
+// boleh ditambahkan setelah ada data dari pelanggan sungguhan.
+const { t } = Astro.props
+const w = t.workflow
+const c = t.compare
+---
+<section class="section" aria-labelledby="compare-title" style="padding-top: 120px">
+  <div class="wrap">
+    <h2 class="sr-only" id="compare-title">{c.title}</h2>
+    <div class="compare reveal">
+      <div class="before">
+        <h3>{c.before}</h3>
+        <ul>{c.beforeItems.map((item) => <li>{item}</li>)}</ul>
+      </div>
+      <div class="after">
+        <h3>{c.after}</h3>
+        <ul>{c.afterItems.map((item) => <li>{item}</li>)}</ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="workflow">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">{w.eyebrow}</p>
+      <h2 class="h2 reveal">{w.title}</h2>
+    </div>
+    <ol class="steps">
+      {w.steps.map((s, i) => (
+        <li class="reveal">
+          <span class="n" aria-hidden="true">0{i + 1}</span>
+          <h3>{s.t}</h3>
+          <p>{s.d}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

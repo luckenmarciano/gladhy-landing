@@ -1,0 +1,54 @@
+---
+import { PLANS, FEATURE_ORDER } from '../data/plans.js'
+
+/**
+ * Tiga paket. Kapasitas dan fitur dibaca dari src/data/plans.js (salinan
+ * gladhy-backend/src/config/plans.js), bukan ditulis di sini, supaya satu
+ * perubahan data tidak perlu disusul perubahan markup.
+ *
+ * Tiap kartu hanya menyebut fitur yang BARU di paket itu; sisanya diringkas
+ * "Semua di <paket sebelumnya>".
+ */
+const { t } = Astro.props
+const p = t.plans
+const num = (n) => n.toLocaleString('id-ID')
+
+const cards = PLANS.map((plan, i) => {
+  const prev = PLANS[i - 1]
+  const added = FEATURE_ORDER.filter((key) => plan.features[key] && !(prev && prev.features[key]))
+  return {
+    ...plan,
+    capacity: plan.participants === null
+      ? p.unlimited
+      : `${num(plan.participants)} ${p.participants} · ${num(plan.programs)} ${p.programs}`,
+    base: prev ? [`${p.allOf} ${prev.label}`] : [p.core, p.library, p.branding],
+    added: added.map((key) => p.rows[key]),
+  }
+})
+---
+<section class="section" id="plans">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">{p.eyebrow}</p>
+      <h2 class="h2 reveal">{p.title}</h2>
+      <p class="lead">{p.lead}</p>
+    </div>
+    <div class="grid-3">
+      {cards.map((plan) => (
+        <article class:list={['card plan reveal', plan.featured && 'plan-featured']}>
+          <div class="plan-top">
+            <h3 class="plan-name">{plan.label}</h3>
+            {plan.featured && <span class="plan-tag">{p.popular}</span>}
+          </div>
+          <p class="plan-cap">{plan.capacity}</p>
+          <ul>
+            {plan.base.map((row) => <li>{row}</li>)}
+            {plan.added.map((row) => <li class="plus">{row}</li>)}
+          </ul>
+          <a class:list={['btn', plan.featured ? 'btn-white' : 'btn-ghost']} href="#contact" data-plan={plan.label}>{p.cta}</a>
+        </article>
+      ))}
+    </div>
+    <p class="plans-note">{p.note}</p>
+  </div>
+</section>

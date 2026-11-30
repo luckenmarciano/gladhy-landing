@@ -1,0 +1,56 @@
+---
+import { API_BASE, whatsappLink } from '../config.js'
+
+/**
+ * Formulir prospek. Field-nya sama dengan yang diterima /api/v1/leads hari
+ * ini (name, institution, email, message, + jebakan bot `website`); field
+ * tambahan di PRD §4.2 F2 menunggu PR backend.
+ *
+ * Pengirimannya ada di src/scripts/site.js. Tanpa JavaScript formulir tidak
+ * bisa mengirim JSON, jadi <noscript> mengarahkan ke WhatsApp.
+ */
+const { t } = Astro.props
+const c = t.contact
+const wa = whatsappLink(c.waText)
+---
+<section class="section" id="contact" style="padding-bottom: 100px">
+  <div class="wrap contact-box">
+    <div class="contact-copy">
+      <h2 class="h2">{c.title}</h2>
+      <p>{c.lead}</p>
+      <ol class="contact-steps">{c.steps.map((step, i) => <li><b>{i + 1}</b>{step}</li>)}</ol>
+      {wa && <a class="btn btn-wa" href={wa} target="_blank" rel="noopener noreferrer">{c.wa} <span aria-hidden="true">→</span></a>}
+    </div>
+
+    <form class="form" id="lead-form" aria-labelledby="lead-title" data-endpoint={`${API_BASE}/api/v1/leads`} data-sending={c.sending} data-error={c.errGeneric} data-plan-text={c.planText}>
+      <p class="eyebrow full" id="lead-title">{c.formTitle}</p>
+      <div class="field">
+        <label for="lead-name">{c.name}</label>
+        <input id="lead-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="120" />
+      </div>
+      <div class="field">
+        <label for="lead-institution">{c.institution}</label>
+        <input id="lead-institution" name="institution" type="text" autocomplete="organization" required minlength="2" maxlength="160" />
+      </div>
+      <div class="field full">
+        <label for="lead-email">{c.email}</label>
+        <input id="lead-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="200" />
+      </div>
+      <div class="field full">
+        <label for="lead-message">{c.message}</label>
+        <textarea id="lead-message" name="message" rows="4" required minlength="5" maxlength="2000"></textarea>
+      </div>
+      <div class="trap" aria-hidden="true">
+        <label for="lead-website">Website</label>
+        <input id="lead-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <p class="form-status full" role="status" aria-live="polite"></p>
+      <noscript><p class="form-status full" data-kind="error">{c.noscript}</p></noscript>
+      <button class="btn btn-lg btn-white full" type="submit">{c.send}</button>
+      <div class="form-done" id="lead-done" tabindex="-1" hidden>
+        <b>{c.okTitle}</b>
+        <span>{c.okBody}</span>
+      </div>
+    </form>
+  </div>
+</section>

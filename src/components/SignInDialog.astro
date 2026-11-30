@@ -1,0 +1,38 @@
+---
+import Mark from './Mark.astro'
+import { APP_URL, PLATFORM_DOMAIN } from '../config.js'
+
+/**
+ * Ke mana "Masuk" mengarah.
+ *
+ * Tiap lembaga punya subdomain sendiri, dan itulah alamat yang layak dipakai:
+ * di sana logo, warna, dan namanya tampil. Jadi jalur utamanya menanyakan
+ * lembaga mana, lalu mengantar pengunjung ke sana.
+ *
+ * Sengaja TIDAK ada pencarian "nama lembaga → subdomain": endpoint semacam itu
+ * juga memungkinkan siapa pun menyusuri daftar pelanggan.
+ *
+ * Tautan cadangan adalah jaring pengaman: masuk di host platform berfungsi
+ * untuk semua orang. Pengunjung kehilangan branding lembaganya, bukan aksesnya.
+ *
+ * <dialog> bawaan mengurus jebakan fokus, Esc, dan pengembalian fokus ke
+ * pemicu; skripnya hanya membuka, menutup, dan menyusun alamat.
+ */
+const { t } = Astro.props
+---
+<dialog class="modal" id="signin" closedby="any" aria-labelledby="signin-title" data-domain={PLATFORM_DOMAIN}>
+  <form method="dialog"><button class="modal-close" aria-label={t.signIn.close}>×</button></form>
+  <Mark size={34} />
+  <h2 id="signin-title">{t.signIn.title}</h2>
+  <p class="modal-lead">{t.signIn.lead}</p>
+  <form id="signin-form">
+    <div class="slug-row">
+      <label class="sr-only" for="signin-slug">{t.signIn.label}</label>
+      <input id="signin-slug" name="slug" placeholder={t.signIn.placeholder} autocapitalize="none" autocorrect="off" spellcheck="false" required />
+      <span>.{PLATFORM_DOMAIN}</span>
+    </div>
+    <button class="btn btn-white btn-block" type="submit">{t.signIn.go}</button>
+  </form>
+  <p class="modal-hint" id="signin-hint" hidden>{t.signIn.hintPrefix} <strong></strong></p>
+  <a class="modal-fallback" href={APP_URL}>{t.signIn.fallback}</a>
+</dialog>
