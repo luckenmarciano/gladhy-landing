@@ -32,6 +32,8 @@
 
   --wrap: 1120px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Melambat panjang di ujung: dipakai untuk semua yang "masuk" ke layar. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   color-scheme: dark;
 }
@@ -118,7 +120,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .card {
   position: relative; min-width: 0; overflow: hidden;
   background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 32px;
-  transition: border-color 0.3s, background-color 0.3s, transform 0.3s var(--ease);
+  transition: border-color 0.3s, background-color 0.3s, transform 0.5s var(--ease-out);
 }
 .card:hover { border-color: var(--line-3); background-color: var(--card-hover); }
 /* Sorotan cahaya yang mengikuti kursor; posisinya diisi src/scripts/site.js. */
@@ -136,10 +138,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .dot-ok { background: var(--ok-solid); box-shadow: none; width: 6px; height: 6px; }
 
 /* ── Garis kemajuan gulir ──────────────────────────────────────────────── */
-.progress {
-  position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 30;
+.progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 30; pointer-events: none; }
+.progress i {
+  display: block; height: 100%;
   background: linear-gradient(90deg, var(--amber), var(--terra));
-  transform-origin: 0 50%; scale: 0 1;
+  transform-origin: 0 50%; scale: var(--read, 0) 1;
 }
 
 /* ── Navigasi ──────────────────────────────────────────────────────────── */
@@ -631,22 +634,104 @@ button, input, textarea, select { font: inherit; color: inherit; }
 /* ── Gerak ─────────────────────────────────────────────────────────────── *
  * Semua gerak spasial ada di sini, dan hanya untuk pengunjung yang tidak
  * meminta gerak dikurangi. Keadaan diam di atas sudah lengkap: tanpa blok ini
- * tidak ada isi yang tersembunyi.                                            */
+ * tidak ada isi yang tersembunyi.
+ *
+ * Dua macam gerak, sengaja dibedakan:
+ *
+ *  - BERBASIS WAKTU untuk apa pun yang "muncul": isi yang masuk layar, layar
+ *    tur, jawaban FAQ, hero saat halaman dibuka. Geraknya selalu selesai dalam
+ *    waktu tetap dengan easing, tidak peduli seberapa cepat atau patah-patah
+ *    pengunjung menggulir. (Versi sebelumnya mengikat kemunculan langsung ke
+ *    posisi gulir; hasilnya tersendat di roda mouse dan bisa berhenti setengah
+ *    transparan saat gulir berhenti.)
+ *
+ *  - TERIKAT GULIR hanya untuk dua hal yang memang menggambarkan posisi:
+ *    kemiringan mockup hero dan garis kemajuan. Keduanya diredam: gulir
+ *    menggerakkan sebuah angka (--tilt, --read), dan elemen menyusul angka itu
+ *    lewat transition, jadi lompatan gulir tidak terlihat sebagai lompatan.     */
+
+/* Didaftarkan sebagai angka supaya bisa dianimasikan dan ditransisikan. */
+@property --tilt { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --read { syntax: '<number>'; inherits: true; initial-value: 0; }
+
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   .btn:hover { translate: 0 -1px; }
   .pulse { animation: pulse 2.4s ease-in-out infinite; }
-  .app { transform: rotateX(13deg) scale(0.96); }
 
-  /* Efek gulir: peningkatan untuk peramban yang mendukung animation-timeline.
-     Yang belum mendukung menampilkan halaman diam yang sama lengkapnya. */
-  @supports (animation-timeline: view()) {
-    .progress { animation: grow linear both; animation-timeline: scroll(root); }
-    .app { animation: flatten linear both; animation-timeline: view(); animation-range: entry 30% cover 45%; }
-    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  /* ── Hero saat halaman dibuka ──
+     Judul tidak diberi jeda: ia elemen terbesar di layar (LCP), dan jeda
+     berarti menunda saat ia pertama kali terlihat. */
+  .hero-copy > * { animation: rise-in 0.9s var(--ease-out) both; }
+  .hero-copy > :nth-child(3) { animation-delay: 0.08s; }
+  .hero-copy > :nth-child(4) { animation-delay: 0.16s; }
+  .hero-glow { animation: fade-in 1.4s ease-out 0.2s both; }
+
+  /* ── Mockup hero: miring, merata saat digulir ── */
+  .hero-shot { --tilt: 1; }
+  .app {
+    transform: rotateX(calc(var(--tilt) * 13deg)) scale(calc(1 - var(--tilt) * 0.04));
+    transition: transform 0.7s var(--ease-out);
+    animation: rise-in 1.1s var(--ease-out) 0.2s both;
+  }
+
+  /* ── Isi yang masuk layar ──
+     src/scripts/site.js menandai elemen .reveal yang MASIH DI BAWAH layar
+     dengan data-reveal="wait", lalu menggantinya jadi "in" saat terlihat.
+     Elemen yang sudah terlihat saat halaman dibuka tidak pernah disentuh. */
+  [data-reveal='wait'] { opacity: 0; }
+  [data-reveal='in'] { animation: rise-in 0.8s var(--ease-out) var(--d, 0s) both; }
+
+  /* ── Tur demo: layar yang baru dipilih masuk dengan lembut ── */
+  .tour-panel:not([hidden]) .screen { animation: screen-in 0.45s var(--ease-out) both; }
+  .tour-panel:not([hidden]) .tour-cap { animation: rise-in 0.5s var(--ease-out) 0.05s both; }
+  .tour-tab { transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
+
+  /* ── Dialog Masuk ── */
+  .modal[open] { animation: screen-in 0.35s var(--ease-out); }
+  .modal[open]::backdrop { animation: fade-in 0.3s ease-out; }
+
+  /* ── FAQ: jawaban membuka dan menutup, bukan muncul tiba-tiba ──
+     Butuh interpolate-size (Chrome/Edge). Peramban lain tetap membuka
+     seketika seperti biasa. */
+  @supports (interpolate-size: allow-keywords) {
+    .faq details { interpolate-size: allow-keywords; }
+    .faq details::details-content {
+      block-size: 0; overflow: clip;
+      transition: block-size 0.4s var(--ease-out), content-visibility 0.4s allow-discrete;
+    }
+    .faq details[open]::details-content { block-size: auto; }
+  }
+
+  /* ── Terikat gulir ──
+     Pengecekan (animation-range: entry) menyaring peramban yang dukungannya
+     baru sebagian. Yang tidak lolos mendapat mockup miring yang diam dan
+     halaman tanpa garis kemajuan. */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    /* Singkatan "animation" dan properti "animation-timeline" SENGAJA di dua aturan dengan
+       selektor berbeda. Bila disatukan, pemampat CSS saat build melebur
+       timeline ke dalam singkatan (animation: ... scroll(root)), yang tidak
+       dikenali peramban, sehingga seluruh deklarasinya dibuang dan efeknya
+       mati tanpa galat apa pun. :where() membuat singkatan kalah spesifisitas,
+       jadi timeline di aturan berikutnya tidak di-reset olehnya. */
+    :where(.progress) { animation: read linear both; }
+    .progress { animation-timeline: scroll(root); }
+    .progress i { transition: scale 0.25s ease-out; }
+    :where(.hero-shot) { animation: untilt linear both; }
+    .hero-shot { animation-timeline: view(); animation-range: entry 35% cover 48%; }
   }
 }
+
+/* Dicetak atau disimpan sebagai PDF: tidak ada yang menggulir, jadi isi yang
+   menunggu giliran muncul harus tampil semua. */
+@media print {
+  [data-reveal] { opacity: 1 !important; animation: none !important; }
+  .nav, .progress { display: none; }
+}
+
 @keyframes pulse { 50% { opacity: 0.35; } }
-@keyframes grow { to { scale: 1 1; } }
-@keyframes flatten { to { transform: rotateX(0deg) scale(1); } }
-@keyframes rise { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; translate: 0 22px; } }
+@keyframes screen-in { from { opacity: 0; scale: 0.985; } }
+@keyframes read { from { --read: 0; } to { --read: 1; } }
+@keyframes untilt { from { --tilt: 1; } to { --tilt: 0; } }

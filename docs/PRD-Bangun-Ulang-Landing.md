@@ -1,6 +1,6 @@
 # PRD — Bangun Ulang Landing Page gladhy.co.id
 
-Status: **Draf untuk diputuskan** · 30 November 2026 (rev. 2: arah visual gelap + daftar efek)
+Status: **Draf untuk diputuskan** · 30 November 2026 (rev. 3, 1 Des 2026: gerak berbasis waktu)
 Repo: `gladhy-landing` · Terkait: `gladhy-backend` (endpoint `/api/v1/leads`, service `landing` di `docker-compose.prod.yml`)
 
 ---
@@ -187,20 +187,32 @@ identitasnya ada di logo jingga. Mockup aplikasi di dalam halaman tetap memakai 
 
 ### 6.2 Gerak dan efek yang diizinkan
 
-Hanya lima, semuanya tanpa pustaka tambahan. Menambah efek di luar daftar ini butuh alasan produk.
+Semuanya tanpa pustaka tambahan. Menambah efek di luar daftar ini butuh alasan produk.
+
+Prinsipnya (direvisi 1 Des 2026 setelah versi pertama terasa tersendat): **yang "muncul" digerakkan
+waktu, bukan posisi gulir.** Kemunculan yang diikat langsung ke gulir tersendat di roda mouse dan bisa
+berhenti setengah transparan. Hanya dua efek yang memang menggambarkan posisi yang tetap terikat gulir,
+dan keduanya diredam.
 
 | Efek | Teknik | Bila tidak didukung / gerak dikurangi |
 |---|---|---|
-| Mockup hero miring 3D lalu merata saat digulir | `perspective` + `rotateX`, `animation-timeline: view()` | Mockup tampil datar |
-| Isi muncul saat masuk layar (judul bagian, kartu, FAQ) | `@keyframes` `opacity` + `translate`, `animation-range: entry` | Isi langsung terlihat |
+| Hero masuk bertahap saat halaman dibuka | `@keyframes` berbasis waktu; judul tanpa jeda (LCP) | Langsung tampil |
+| Isi muncul sekali saat masuk layar, kartu bersebelahan berurutan | `IntersectionObserver` menandai, CSS `@keyframes` 0,8 dtk dengan easing | Isi langsung terlihat (juga tanpa JS dan saat dicetak) |
+| Mockup hero miring 3D, merata saat digulir, **diredam** | Gulir menganimasikan `--tilt` (`@property`), elemen menyusul lewat `transition` | Mockup datar / miring diam |
+| Garis kemajuan gulir, **diredam** | Sama, dengan `--read` | Garis tidak tampil |
+| Layar tur demo berganti dengan lembut | `@keyframes` saat panel tampil | Berganti seketika |
+| Jawaban FAQ membuka dan menutup | `interpolate-size` + `::details-content` | Membuka seketika |
+| Dialog Masuk muncul halus | `@keyframes` pada `[open]` dan `::backdrop` | Muncul seketika |
 | Kartu fitur miring mengikuti kursor (maks. 2,5°) + sorotan cahaya | `pointermove` → properti kustom CSS; hanya perangkat berkursor | Kartu diam; sorotan tetap boleh |
-| Garis kemajuan gulir di tepi atas | `animation-timeline: scroll(root)` | Garis tidak tampil |
-| Navigasi menempel | `position: sticky`/`fixed` + `backdrop-filter` | Latar pil solid |
+| Navigasi menempel | `position: fixed` + `backdrop-filter` | Latar pil solid |
 
-Aturan tetap: keadaan awal tidak pernah menyembunyikan isi di luar blok `@supports`; titik berdenyut
-adalah satu-satunya animasi yang berjalan terus dan ukurannya kecil; tidak ada WebGL, model 3D, video
-latar, atau pembajakan gulir. Scroll-driven animations belum Baseline *widely available*, jadi
-perlakukan sebagai peningkatan, bukan syarat.
+Aturan tetap: hanya elemen yang **masih di bawah layar** yang boleh disembunyikan, dan hanya oleh skrip;
+keadaan awal CSS tidak pernah menyembunyikan isi. Titik berdenyut adalah satu-satunya animasi yang
+berjalan terus. Tidak ada WebGL, model 3D, video latar, atau pembajakan gulir.
+
+**Jebakan build:** `animation-timeline` tidak boleh berada di aturan yang sama dengan singkatan
+`animation`. Pemampat CSS melebur keduanya menjadi `animation: … scroll(root)`, yang dibuang peramban
+tanpa galat; efek gulir versi pertama mati di produksi karena ini. Lihat komentar di `global.css`.
 
 ### 6.3 Saran konten
 
