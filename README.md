@@ -97,20 +97,30 @@ tertinggal langsung terlihat saat menulis. Menambah halaman berarti menambah
 Arah visualnya ditetapkan di PRD §6.1: latar hampir hitam, satu aksen jingga
 dari logo, tanpa biru. Tokennya ada di bagian atas `src/styles/global.css`.
 
-Gerak dibatasi pada lima efek di PRD §6.2. Tiga aturan yang dijaga:
+Gerak dibatasi pada daftar di PRD §6.2. Aturan yang dijaga:
 
-- **Isi tidak pernah disembunyikan oleh keadaan awal.** Semua gerak ada di
-  blok `@media (prefers-reduced-motion: no-preference)` di akhir `global.css`;
-  efek gulir tambahan lagi di dalam `@supports (animation-timeline: view())`.
-  Di luar blok itu halamannya diam dan lengkap.
-- **Tanpa pustaka animasi.** Efek gulir memakai CSS scroll-driven animations;
-  GSAP dan Lenis dari versi sebelumnya sudah dibuang.
+- **Yang "muncul" digerakkan waktu, bukan posisi gulir.** Isi yang masuk
+  layar, layar tur, jawaban FAQ, dan hero saat dibuka selalu selesai dalam
+  waktu tetap dengan easing. Hanya kemiringan mockup hero dan garis kemajuan
+  yang terikat gulir, dan keduanya diredam lewat `transition`.
+- **Isi tidak pernah disembunyikan oleh keadaan awal CSS.** Skrip hanya
+  menyembunyikan elemen `.reveal` yang masih di bawah layar, lalu
+  memunculkannya sekali. Tanpa JavaScript, saat gerak diminta dikurangi, dan
+  saat dicetak, semuanya langsung terlihat.
+- **Tanpa pustaka animasi.** GSAP dan Lenis dari versi lama sudah dibuang.
 - **Kemiringan kartu hanya di perangkat berkursor** dan mati bila pengunjung
   meminta gerak dikurangi.
+- **`animation-timeline` jangan disatukan dengan singkatan `animation`** dalam
+  satu aturan: pemampat CSS saat build meleburnya menjadi nilai yang dibuang
+  peramban, dan efeknya mati tanpa galat. Polanya ada di akhir `global.css`.
+
+Panel browser yang tersembunyi tidak menjalankan animasi maupun
+`IntersectionObserver`, jadi jangan mengukur gerak dari sana; pakai peramban
+yang benar-benar menggambar halamannya.
 
 ## JavaScript
 
-`src/scripts/site.js` melakukan empat hal, semuanya peningkatan:
+`src/scripts/site.js` melakukan lima hal, semuanya peningkatan:
 
 | Tanpa JavaScript | Dengan JavaScript |
 |---|---|
@@ -118,6 +128,7 @@ Gerak dibatasi pada lima efek di PRD §6.2. Tiga aturan yang dijaga:
 | Formulir kontak menampilkan arahan ke WhatsApp | Formulir mengirim JSON ke `/api/v1/leads`, beserta UTM kedatangan (disimpan per sesi tab) dan halaman asal |
 | Kelima layar tur demo tampil berurutan | Satu layar tampil; langkah dipilih dengan klik atau panah |
 | Kartu fitur diam | Kartu miring tipis + sorotan mengikuti kursor |
+| Semua isi langsung terlihat | Isi di bawah layar muncul sekali saat digulir ke sana |
 
 Verifikasi sertifikat adalah formulir GET biasa ke aplikasi
 (`app.gladhy.co.id/?verify=<nomor>`), jadi tidak butuh skrip sama sekali.

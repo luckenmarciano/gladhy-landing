@@ -7,6 +7,7 @@
  *   2. Formulir kontak — mengirim JSON ke /api/v1/leads tanpa pindah halaman.
  *   3. Tur demo        — berpindah langkah (pola tab).
  *   4. Kartu fitur     — miring tipis mengikuti kursor + sorotan cahaya.
+ *   5. Isi masuk layar — muncul sekali dengan gerak berbasis waktu.
  */
 
 // ── 1. Dialog Masuk ────────────────────────────────────────────────────────
@@ -185,6 +186,43 @@ document.querySelectorAll('[data-tour]').forEach((tour) => {
     panel.querySelector('[data-tour-next]')?.addEventListener('click', () => select(i + 1, true))
   })
 })
+
+// ── 5. Isi masuk layar ─────────────────────────────────────────────────────
+// Elemen .reveal yang masih di bawah layar disembunyikan, lalu dimunculkan
+// sekali saat masuk. Geraknya berbasis waktu (CSS), bukan mengikuti posisi
+// gulir, jadi selalu selesai dengan halus.
+//
+// Hanya elemen yang BELUM terlihat yang disembunyikan. Yang sudah tampil saat
+// skrip ini jalan dibiarkan: menyembunyikannya lagi berarti kedipan. Dan
+// tanpa skrip ini (atau bila gerak diminta dikurangi) tidak ada yang
+// disembunyikan sama sekali.
+if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        const el = entry.target
+        io.unobserve(el)
+        el.dataset.reveal = 'in'
+        // Lepas penandanya setelah selesai, supaya animasi yang "menahan"
+        // keadaan akhir tidak menimpa transform kartu saat dimiringkan.
+        el.addEventListener('animationend', () => { delete el.dataset.reveal }, { once: true })
+      })
+    },
+    // Dimulai saat elemen sudah sedikit masuk, bukan tepat di tepi bawah.
+    { rootMargin: '0px 0px -10% 0px', threshold: 0.08 },
+  )
+
+  const batas = window.innerHeight * 0.92
+  document.querySelectorAll('.reveal').forEach((el) => {
+    if (el.getBoundingClientRect().top < batas) return
+    // Kartu yang bersebelahan muncul berurutan, bukan serentak.
+    const urutan = [...el.parentElement.children].filter((c) => c.classList.contains('reveal')).indexOf(el)
+    el.style.setProperty('--d', `${(urutan % 3) * 80}ms`)
+    el.dataset.reveal = 'wait'
+    io.observe(el)
+  })
+}
 
 // ── 4. Kartu miring ────────────────────────────────────────────────────────
 // Hanya untuk perangkat berkursor: di layar sentuh tidak ada posisi kursor
