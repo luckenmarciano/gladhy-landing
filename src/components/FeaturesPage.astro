@@ -1,7 +1,7 @@
 ---
 import Shell from './Shell.astro'
 import { PAGES } from '../i18n/pages.js'
-import { PLANS } from '../data/plans.js'
+import { PLANS, shown } from '../data/plans.js'
 import { localePath } from '../config.js'
 
 /**
@@ -11,6 +11,9 @@ import { localePath } from '../config.js'
  * Label paket tiap kartu dihitung dari src/data/plans.js: paket pertama yang
  * menyalakan fitur itu. Tidak ditulis tangan, supaya tidak menyimpang saat
  * isi paket berubah.
+ *
+ * Kartu yang fiturnya belum hidup di produksi (UPCOMING di data paket) tidak
+ * dirender, walau teksnya sudah ada di i18n.
  */
 const { lang } = Astro.props
 const p = PAGES[lang].features
@@ -35,7 +38,7 @@ function tag(gate) {
 
   <section class="section">
     <div class="wrap feature-grid">
-      {p.items.map((item) => {
+      {p.items.filter((item) => shown(item.gate)).map((item) => {
         const label = tag(item.gate)
         return (
           <article class="card feature reveal" id={item.id}>

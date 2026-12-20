@@ -399,14 +399,29 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .tour-tab-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tour-tab b { font-size: 16px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
 .tour-tab[aria-selected='true'] b { color: var(--white); }
+.tour-tab-sub { font-size: 13px; line-height: 1.4; color: var(--text-3); }
 .role { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
 
-.tour-panel { display: flex; flex-direction: column; gap: 20px; }
-.tour-panel:focus-visible { outline-offset: 6px; border-radius: 24px; }
+/* Panel satu peran: deret layarnya, lalu layar yang sedang dipilih. */
+.tour-panel { display: flex; flex-direction: column; gap: 14px; }
+.tour-screen { display: flex; flex-direction: column; gap: 20px; }
+.tour-screen:focus-visible { outline-offset: 6px; border-radius: 24px; }
+.tour-screens { display: flex; flex-wrap: wrap; gap: 8px; }
+.tour-chip {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; color: var(--text-2);
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.tour-chip:hover { border-color: var(--line-3); color: var(--white); }
+.tour-chip[aria-selected='true'], .tour-chip-only { background: var(--card-hover); border-color: var(--line-2); color: var(--white); }
+.tour-chip-only { cursor: default; }
+.tour-chip-only:hover { border-color: var(--line-2); }
 .tour-cap { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end; justify-content: space-between; }
 .tour-cap > div { flex: 1 1 320px; min-width: 0; }
 .tour-cap h3 { display: flex; flex-direction: column; gap: 4px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; color: var(--white); }
 .tour-cap p { margin-top: 8px; color: var(--text-2); font-size: 15px; }
+/* Tiga baris dicadangkan di layar lebar: keterangan dua dan tiga baris sama tinggi, jadi halaman tidak bergeser. */
+@media (min-width: 901px) { .tour-cap p { min-height: 4.8em; } }
 .tour-note { margin-top: 16px; }
 
 /* Bingkai layar: tinggi tetap supaya berpindah langkah tidak menggeser halaman. */
@@ -471,6 +486,44 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .cert dt { color: var(--text-3); }
 .cert dd { margin: 0; color: var(--white); font-weight: 500; text-align: right; }
 
+/* Layar "jadwal setahun": satu baris per kelas, dengan kursi yang sudah terisi. */
+.scr-cal, .scr-client { display: flex; flex-direction: column; gap: 14px; }
+.scr-pill { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line-2); font-family: var(--mono); font-size: 12px; color: var(--text-2); }
+.cal { display: flex; flex-direction: column; border: 1px solid rgb(255 255 255 / 0.07); border-radius: 14px; overflow: hidden; }
+.cal li { display: grid; grid-template-columns: 44px minmax(0, 1fr) 96px 52px; gap: 14px; align-items: center; padding: 11px 16px; border-top: 1px solid rgb(255 255 255 / 0.06); }
+.cal li:first-child { border-top: 0; }
+.cal-month { font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--amber); }
+.cal-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--white); }
+.cal-bar { height: 6px; border-radius: 999px; background: rgb(255 255 255 / 0.08); overflow: hidden; }
+.cal-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--amber), var(--terra)); }
+.cal-seat { text-align: right; font-size: 13px; color: var(--white); }
+
+/* Layar "siaran langsung": bingkai video dengan trainer, lalu bilah kendali. */
+.scr-live { height: 100%; display: flex; flex-direction: column; gap: 14px; }
+.live-video {
+  position: relative; flex: 1 1 auto; min-height: 180px; overflow: hidden; border-radius: 16px; border: 1px solid var(--line);
+  background: radial-gradient(ellipse 60% 80% at 50% 110%, rgb(232 150 58 / 0.22), transparent 70%), var(--bg);
+}
+.live-badge, .live-count, .live-name { position: absolute; padding: 5px 11px; border-radius: 999px; background: rgb(7 9 15 / 0.7); font-size: 12px; color: var(--white); }
+.live-badge { top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.live-count { top: 12px; right: 12px; color: var(--text-2); }
+.live-name { bottom: 12px; left: 12px; }
+.dot-live { background: var(--terra); box-shadow: 0 0 10px var(--terra); width: 7px; height: 7px; }
+/* Sosok trainer: kepala dan bahu, digambar dengan dua bentuk. */
+.live-person { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: 150px; height: 78%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; }
+.live-person i { display: block; background: rgb(255 255 255 / 0.12); }
+.live-person i:first-child { width: 62px; height: 62px; border-radius: 999px; }
+.live-person i:last-child { width: 150px; height: 46%; border-radius: 75px 75px 0 0; }
+.live-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.live-controls span { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 13px; color: var(--text); }
+.live-controls .live-end { border-color: transparent; background: var(--terra); color: var(--white); font-weight: 600; }
+
+/* Layar "dasbor klien": tiga angka ringkas, lalu peserta dari perusahaan itu. */
+.client-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.client-stats .stat { padding: 10px 14px; }
+.client-stats .stat p:last-child { font-size: 22px; }
+.scr-button-sm { align-self: center; padding: 8px 16px; font-size: 13px; }
+
 @media (max-width: 900px) {
   .tour { grid-template-columns: minmax(0, 1fr); }
   /* Di layar sempit daftar langkah jadi deret yang digeser; judulnya tetap
@@ -478,13 +531,21 @@ button, input, textarea, select { font: inherit; color: inherit; }
   .tour-tabs { flex-direction: row; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
   .tour-tab { flex: 0 0 auto; width: auto; min-height: 48px; padding: 8px 16px; border-color: var(--line); scroll-snap-align: start; }
   .tour-tab b { font-size: 14px; white-space: nowrap; }
-  .tour-tab .role { display: none; }
+  .tour-tab-sub { display: none; }
 }
 @media (max-width: 560px) {
   .screen { height: auto; min-height: 360px; padding: 20px; }
   .scr-qr { flex-direction: column; gap: 16px; }
   .scr-qr-code .qr-code { width: 120px; height: 120px; }
   .scr-list ul { display: none; }
+  .tour-chip { min-height: 44px; }
+  .cal li { grid-template-columns: 40px minmax(0, 1fr) 52px; gap: 10px; padding-inline: 12px; }
+  .cal-bar { display: none; }
+  .scr-live { min-height: 318px; }
+  .client-stats { gap: 6px; }
+  .client-stats .stat { padding: 8px 10px; }
+  .client-stats .stat p:first-child { font-size: 11px; }
+  .client-stats .stat p:last-child { font-size: 18px; }
 }
 
 /* ── Alur ──────────────────────────────────────────────────────────────── */
@@ -812,8 +873,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
   [data-reveal='in'] { animation: rise-in 0.8s var(--ease-out) var(--d, 0s) both; }
 
   /* ── Tur demo: layar yang baru dipilih masuk dengan lembut ── */
-  .tour-panel:not([hidden]) .screen { animation: screen-in 0.45s var(--ease-out) both; }
-  .tour-panel:not([hidden]) .tour-cap { animation: rise-in 0.5s var(--ease-out) 0.05s both; }
+  .tour-screen:not([hidden]) .screen { animation: screen-in 0.45s var(--ease-out) both; }
+  .tour-screen:not([hidden]) .tour-cap { animation: rise-in 0.5s var(--ease-out) 0.05s both; }
   .tour-tab { transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
 
   /* ── Menu layar sempit: turun sedikit saat dibuka ──
