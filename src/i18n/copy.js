@@ -24,6 +24,7 @@ export const T = {
 
     nav: {
       main: 'Navigasi utama',
+      menu: 'Menu',
       skip: 'Langsung ke isi',
       features: 'Produk', workflow: 'Cara kerja', demo: 'Demo', plans: 'Paket', verify: 'Verifikasi', faq: 'FAQ',
       signIn: 'Masuk', cta: 'Daftarkan lembaga', ctaShort: 'Daftar',
@@ -74,7 +75,7 @@ export const T = {
       more: {
         t: 'Dan semua yang dibutuhkan kelasnya',
         d: 'Dari menyusun materi sampai laporan untuk auditor.',
-        chips: ['Kursus & modul', 'Simulasi interaktif', 'AI Assistant dari dokumen Anda', 'Sesi Zoom otomatis', 'Subdomain & warna lembaga', 'Doc Library', 'Live Translate', 'Laporan & ekspor'],
+        chips: ['Kursus & modul', 'Simulasi interaktif', 'AI Assistant dari dokumen Anda', 'Sesi Zoom otomatis', 'Portal klien perusahaan', 'Subdomain & warna lembaga', 'Doc Library', 'Live Translate', 'Laporan & ekspor'],
       },
       next: 'Lihat demonya',
       all: 'Semua fitur',
@@ -110,20 +111,62 @@ export const T = {
 
     tour: {
       eyebrow: 'Demo',
-      title: 'Ikuti satu pelatihan, dari absen sampai sertifikat',
-      lead: 'Lima layar, empat sudut pandang. Klik tiap langkah untuk melihat apa yang terjadi di Gladhy.',
-      tablist: 'Langkah demo',
-      next: 'Langkah berikutnya',
+      title: 'Lihat Gladhy dari sisi Anda',
+      lead: 'Pilih peran Anda untuk melihat layar yang akan Anda pakai sehari-hari.',
+      tablist: 'Peran',
+      screens: 'Layar',
+      next: 'Layar berikutnya',
+      nextRole: 'Lanjut ke',
       done: 'Daftarkan lembaga',
       note: 'Ilustrasi tampilan. Nama dan angka hanya contoh.',
-      steps: [
-        { role: 'Trainer', t: 'Tampilkan QR sesi', d: 'Trainer membuka sesi dan memproyeksikan kodenya. Daftar hadir terisi sendiri saat peserta memindai.' },
-        { role: 'Peserta', t: 'Pindai dari ponsel sendiri', d: 'Peserta masuk dengan akunnya lalu memindai. Kehadiran tercatat dengan nama dan waktu, jadi tidak bisa dititipkan.' },
-        { role: 'Peserta', t: 'Kerjakan posttest', d: 'Ujian berwaktu dikerjakan di platform. Learning gain dihitung dari selisih pretest dan posttest.' },
-        { role: 'Admin', t: 'Terbitkan sertifikat sekaligus', d: 'Admin memilih peserta yang memenuhi syarat, lalu menerbitkan dan mengirim sertifikatnya lewat email.' },
-        { role: 'Publik', t: 'Siapa pun bisa memverifikasi', d: 'Perekrut atau auditor memasukkan nomor sertifikat dan melihat keasliannya, tanpa akun.' },
+      // `key` memilih gambar layarnya di src/sections/Tour.astro. `feature` menandai
+      // layar yang bergantung pada fitur berpaket: selama fitur itu ada di UPCOMING
+      // (src/data/plans.js), layarnya tidak ditampilkan.
+      roles: [
+        {
+          role: 'Admin lembaga', sub: 'Menjadwalkan kelas, menerbitkan sertifikat',
+          screens: [
+            { key: 'calendar', tab: 'Jadwal setahun', t: 'Susun jadwal setahun', d: 'Admin menaruh kelas di kalender setahun dan menetapkan kapasitasnya. Kelas yang dibuka untuk klien bisa langsung didaftar dari dasbor perusahaan klien.' },
+            { key: 'issue', tab: 'Terbitkan sertifikat', t: 'Terbitkan sertifikat sekaligus', d: 'Admin memilih peserta yang memenuhi syarat, lalu menerbitkan dan mengirim sertifikatnya lewat email.' },
+          ],
+        },
+        {
+          role: 'Trainer', sub: 'Membuka sesi dan mencatat kehadiran',
+          screens: [
+            { key: 'qr', tab: 'QR sesi', t: 'Tampilkan QR sesi', d: 'Trainer membuka sesi dan memproyeksikan kodenya. Daftar hadir terisi sendiri saat peserta memindai.' },
+            { key: 'live', feature: 'live_stream', tab: 'Siaran langsung', t: 'Siarkan kelas tanpa Zoom', d: 'Trainer menyalakan kamera dan mikrofon dari perangkatnya, dan peserta menonton di dalam Gladhy. Kehadiran dihitung dari lama menonton.' },
+          ],
+        },
+        {
+          role: 'Peserta', sub: 'Hadir dan diuji dari ponsel sendiri',
+          screens: [
+            { key: 'scan', tab: 'Pindai QR', t: 'Pindai dari ponsel sendiri', d: 'Peserta masuk dengan akunnya lalu memindai. Kehadiran tercatat dengan nama dan waktu, jadi tidak bisa dititipkan.' },
+            { key: 'quiz', tab: 'Posttest', t: 'Kerjakan posttest', d: 'Ujian berwaktu dikerjakan di platform. Learning gain dihitung dari selisih pretest dan posttest.' },
+          ],
+        },
+        {
+          role: 'Klien perusahaan', sub: 'Mendaftarkan dan memantau karyawan',
+          screens: [
+            { key: 'client', tab: 'Dasbor klien', t: 'Daftarkan dan pantau karyawan', d: 'PIC perusahaan klien memilih kelas yang bisa didaftar, menambah peserta satu per satu atau lewat Excel, lalu memantau kehadiran, nilai, dan sertifikat mereka.' },
+          ],
+        },
+        {
+          role: 'Auditor & perekrut', sub: 'Memeriksa sertifikat tanpa akun',
+          screens: [
+            { key: 'verify', tab: 'Verifikasi', t: 'Siapa pun bisa memverifikasi', d: 'Perekrut atau auditor memasukkan nomor sertifikat dan melihat keasliannya, tanpa akun.' },
+          ],
+        },
       ],
       s: {
+        calTitle: 'Jadwal training 2027', calSub: 'Empat kelas terdekat', calYear: '2027',
+        calRows: [['Jan', 'Basic Fire Fighting — Angkatan 5', 18, 24], ['Feb', 'P3K di Tempat Kerja', 12, 20], ['Mar', 'Basic Fire Fighting — Angkatan 6', 6, 24], ['Apr', 'Tanggap Darurat Level 1', 20, 20]],
+        calNote: 'Angka di kanan: kursi terisi dari kapasitas kelas.',
+        liveBadge: 'Siaran langsung', liveViewers: '42 menonton', liveTrainer: 'Trainer · Bayu Pratama', liveSession: 'Sesi 2 · Teori pemadaman',
+        liveMic: 'Mikrofon', liveCam: 'Kamera', liveEnd: 'Akhiri siaran',
+        clientCompany: 'PT Contoh Energi', clientSub: 'Basic Fire Fighting — Angkatan 5', clientBook: 'Tambah peserta',
+        clientStats: [['Karyawan terdaftar', '8'], ['Rata-rata hadir', '94%'], ['Sertifikat terbit', '6', '8']],
+        clientCols: ['Karyawan', 'Hadir', 'Status'],
+        clientRows: [['Rina Hapsari', '100%', 'Sertifikat terbit', 'ok'], ['Dimas Saputra', '100%', 'Layak sertifikat', 'warn'], ['Yusuf Ramli', '67%', 'Sedang berjalan', 'dim']],
         session: 'Sesi 3 · Praktik APAR', scan: 'Pindai untuk hadir', present: 'hadir', more: '+25 lainnya',
         recorded: 'Kehadiran tercatat', at: 'Sesi 3 · 08.02',
         qNo: 'Pertanyaan 7 dari 20', time: 'Sisa 12:40',
@@ -141,6 +184,7 @@ export const T = {
       title: 'Sesuai ukuran lembaga Anda',
       lead: 'Fitur inti ada di semua paket. Yang membedakan kapasitas dan kemampuan lanjutan.',
       popular: 'Paling banyak dipilih',
+      popularShort: 'Populer',
       compare: 'Bandingkan paket selengkapnya',
       cta: 'Pilih paket ini',
       participants: 'peserta', programs: 'program',
@@ -154,6 +198,7 @@ export const T = {
         ai_assistant: 'AI Assistant & Knowledge Base',
         custom_game_build: 'Simulasi 3D kustom',
         login_advanced: 'Halaman masuk lanjutan',
+        live_stream: 'Siaran langsung tanpa Zoom',
         live_translate: 'Live Translate',
         compliance_report: 'Laporan kepatuhan',
         white_label: 'White-label penuh',
@@ -237,6 +282,7 @@ export const T = {
 
     nav: {
       main: 'Main navigation',
+      menu: 'Menu',
       skip: 'Skip to content',
       features: 'Product', workflow: 'How it works', demo: 'Demo', plans: 'Plans', verify: 'Verify', faq: 'FAQ',
       signIn: 'Sign in', cta: 'Register your institution', ctaShort: 'Register',
@@ -287,7 +333,7 @@ export const T = {
       more: {
         t: 'And everything the class needs',
         d: 'From building course material to reports for the auditor.',
-        chips: ['Courses & modules', 'Interactive simulations', 'AI Assistant on your documents', 'Automatic Zoom sessions', 'Your subdomain & colours', 'Doc Library', 'Live Translate', 'Reports & export'],
+        chips: ['Courses & modules', 'Interactive simulations', 'AI Assistant on your documents', 'Automatic Zoom sessions', 'Client company portal', 'Your subdomain & colours', 'Doc Library', 'Live Translate', 'Reports & export'],
       },
       next: 'See the demo',
       all: 'All features',
@@ -323,20 +369,59 @@ export const T = {
 
     tour: {
       eyebrow: 'Demo',
-      title: 'Follow one training, from attendance to certificate',
-      lead: 'Five screens, four points of view. Click each step to see what happens in Gladhy.',
-      tablist: 'Demo steps',
-      next: 'Next step',
+      title: 'See Gladhy from where you sit',
+      lead: 'Choose your role to see the screens you would use day to day.',
+      tablist: 'Roles',
+      screens: 'Screens',
+      next: 'Next screen',
+      nextRole: 'Continue to',
       done: 'Register your institution',
       note: 'Illustration. Names and numbers are examples.',
-      steps: [
-        { role: 'Trainer', t: 'Show the session QR', d: 'The trainer opens the session and projects its code. The attendance list fills itself as participants scan.' },
-        { role: 'Participant', t: 'Scan on your own phone', d: 'Participants sign in to their account, then scan. Attendance is recorded with a name and a time, so it cannot be delegated.' },
-        { role: 'Participant', t: 'Sit the posttest', d: 'Timed assessments are taken on the platform. Learning gain is calculated from the pretest and posttest scores.' },
-        { role: 'Admin', t: 'Issue certificates in bulk', d: 'The admin selects the participants who qualify, then issues and emails their certificates.' },
-        { role: 'Public', t: 'Anyone can verify', d: 'A recruiter or auditor enters the certificate number and sees that it is genuine, with no account.' },
+      roles: [
+        {
+          role: 'Institution admin', sub: 'Schedules classes, issues certificates',
+          screens: [
+            { key: 'calendar', tab: 'Year schedule', t: 'Plan the year’s schedule', d: 'The admin places classes on a year calendar and sets their capacity. Classes opened to clients can be booked straight from the client company’s dashboard.' },
+            { key: 'issue', tab: 'Issue certificates', t: 'Issue certificates in bulk', d: 'The admin selects the participants who qualify, then issues and emails their certificates.' },
+          ],
+        },
+        {
+          role: 'Trainer', sub: 'Opens sessions and records attendance',
+          screens: [
+            { key: 'qr', tab: 'Session QR', t: 'Show the session QR', d: 'The trainer opens the session and projects its code. The attendance list fills itself as participants scan.' },
+            { key: 'live', feature: 'live_stream', tab: 'Live stream', t: 'Stream a class without Zoom', d: 'The trainer turns on camera and microphone from their own device, and participants watch inside Gladhy. Attendance is counted from watch time.' },
+          ],
+        },
+        {
+          role: 'Participant', sub: 'Checks in and sits tests on their own phone',
+          screens: [
+            { key: 'scan', tab: 'Scan the QR', t: 'Scan on your own phone', d: 'Participants sign in to their account, then scan. Attendance is recorded with a name and a time, so it cannot be delegated.' },
+            { key: 'quiz', tab: 'Posttest', t: 'Sit the posttest', d: 'Timed assessments are taken on the platform. Learning gain is calculated from the pretest and posttest scores.' },
+          ],
+        },
+        {
+          role: 'Client company', sub: 'Enrols and tracks its employees',
+          screens: [
+            { key: 'client', tab: 'Client dashboard', t: 'Enrol and track your employees', d: 'The client company’s contact picks a class that is open for booking, adds participants one by one or from Excel, then tracks their attendance, scores and certificates.' },
+          ],
+        },
+        {
+          role: 'Auditors & recruiters', sub: 'Check a certificate with no account',
+          screens: [
+            { key: 'verify', tab: 'Verify', t: 'Anyone can verify', d: 'A recruiter or auditor enters the certificate number and sees that it is genuine, with no account.' },
+          ],
+        },
       ],
       s: {
+        calTitle: 'Training schedule 2027', calSub: 'The next four classes', calYear: '2027',
+        calRows: [['Jan', 'Basic Fire Fighting — Cohort 5', 18, 24], ['Feb', 'Workplace First Aid', 12, 20], ['Mar', 'Basic Fire Fighting — Cohort 6', 6, 24], ['Apr', 'Emergency Response Level 1', 20, 20]],
+        calNote: 'Figures on the right: seats taken out of class capacity.',
+        liveBadge: 'Live', liveViewers: '42 watching', liveTrainer: 'Trainer · Bayu Pratama', liveSession: 'Session 2 · Firefighting theory',
+        liveMic: 'Microphone', liveCam: 'Camera', liveEnd: 'End stream',
+        clientCompany: 'PT Contoh Energi', clientSub: 'Basic Fire Fighting — Cohort 5', clientBook: 'Add participants',
+        clientStats: [['Employees enrolled', '8'], ['Average attendance', '94%'], ['Certificates issued', '6', '8']],
+        clientCols: ['Employee', 'Present', 'Status'],
+        clientRows: [['Rina Hapsari', '100%', 'Certificate issued', 'ok'], ['Dimas Saputra', '100%', 'Eligible', 'warn'], ['Yusuf Ramli', '67%', 'In progress', 'dim']],
         session: 'Session 3 · Extinguisher drill', scan: 'Scan to check in', present: 'present', more: '+25 more',
         recorded: 'Attendance recorded', at: 'Session 3 · 08:02',
         qNo: 'Question 7 of 20', time: '12:40 left',
@@ -354,6 +439,7 @@ export const T = {
       title: 'Sized to your institution',
       lead: 'Core features are in every plan. Capacity and advanced capabilities set them apart.',
       popular: 'Most chosen',
+      popularShort: 'Popular',
       compare: 'Compare plans in full',
       cta: 'Choose this plan',
       participants: 'participants', programs: 'programmes',
@@ -367,6 +453,7 @@ export const T = {
         ai_assistant: 'AI Assistant & Knowledge Base',
         custom_game_build: 'Custom 3D simulations',
         login_advanced: 'Advanced sign-in page',
+        live_stream: 'Live streaming without Zoom',
         live_translate: 'Live Translate',
         compliance_report: 'Compliance reports',
         white_label: 'Full white-label',

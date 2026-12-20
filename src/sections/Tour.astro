@@ -1,30 +1,47 @@
 ---
 import Qr from '../components/Qr.astro'
+import { shown } from '../data/plans.js'
 
 /**
- * Babak "demo": satu pelatihan diikuti lewat lima layar, dari QR sesi sampai
- * verifikasi publik. Tiap langkah menyebut perannya, karena pengunjung perlu
- * melihat siapa mengerjakan apa.
+ * Babak "demo": Gladhy dilihat dari sisi tiap peran. Pengunjung memilih
+ * perannya (admin lembaga, trainer, peserta, klien perusahaan, auditor) dan
+ * melihat layar yang akan ia pakai, bukan satu alur yang harus diikuti dari
+ * awal.
  *
- * Polanya tab (WAI-ARIA): daftar langkah adalah tablist, layar adalah
- * tabpanel. Perpindahannya diurus src/scripts/site.js.
+ * Polanya tab bertingkat (WAI-ARIA): daftar peran adalah tablist luar, dan
+ * tiap peran membawa deret layarnya sendiri sebagai tablist dalam. Peran
+ * dengan satu layar tetap diberi deret itu (berisi satu label), supaya tinggi
+ * panel sama untuk semua peran dan halaman tidak bergeser saat berpindah.
+ * Perpindahannya diurus src/scripts/site.js lewat `data-tabs` dan `data-goto`.
  *
  * Panel selain yang pertama diberi `hidden` langsung di HTML, bukan oleh
  * skrip, supaya halaman tidak melompat saat skrip selesai dimuat. Tanpa
- * JavaScript, <noscript> di bawah menampilkan kelima panel berurutan dan
- * menyembunyikan daftar langkah yang tidak lagi berfungsi.
+ * JavaScript, <noscript> di bawah menampilkan semua layar berurutan dan
+ * menyembunyikan deret tab yang tidak lagi berfungsi.
  *
- * Layar digambar dengan HTML/CSS; nama dan angkanya contoh.
+ * Layar digambar dengan HTML/CSS; nama dan angkanya contoh. Isi tiap layar
+ * dipilih lewat `key`-nya di copy.js (`tour.roles[].screens[].key`).
  */
 const { t } = Astro.props
 const d = t.tour
 const s = d.s
-const last = d.steps.length - 1
+// Layar yang bergantung pada fitur yang belum hidup di produksi dilewati.
+const roles = d.roles.map((role) => ({ ...role, screens: role.screens.filter((scr) => shown(scr.feature)) }))
 const issueRows = [
   ['Rina Hapsari', '100%', '92,5'],
   ['Dimas Saputra', '100%', '88,0'],
   ['Sari Wulandari', '83%', '85,5'],
 ]
+
+// Tombol di bawah tiap layar: layar berikutnya di peran yang sama, lalu peran
+// berikutnya (mulai dari layar pertamanya), lalu ajakan daftar di layar terakhir.
+function next(i, k) {
+  const role = roles[i]
+  if (k < role.screens.length - 1) return { label: d.next, goto: `tour-${i}-tab-${k + 1}` }
+  const after = roles[i + 1]
+  if (after) return { label: `${d.nextRole} ${after.role}`, goto: `tour-tab-${i + 1} tour-${i + 1}-tab-0` }
+  return null
+}
 ---
 <section class="section section-roomy" id="demo">
   <div class="wrap">
@@ -37,122 +54,201 @@ const issueRows = [
     <noscript>
       <style is:inline>
         .tour { display: block; }
-        .tour-tabs, .tour-next { display: none; }
-        .tour-panel[hidden] { display: flex !important; margin-top: 32px; }
+        .tour-tabs, .tour-screens, .tour-next { display: none; }
+        .tour-panel[hidden], .tour-screen[hidden] { display: flex !important; }
+        .tour-panel, .tour-screen { margin-top: 32px; }
       </style>
     </noscript>
 
-    <div class="tour" data-tour>
+    <div class="tour" data-tabs>
       <div class="tour-tabs" role="tablist" aria-label={d.tablist} aria-orientation="vertical">
-        {d.steps.map((step, i) => (
+        {roles.map((role, i) => (
           <button class="tour-tab" type="button" role="tab" id={`tour-tab-${i}`} aria-controls={`tour-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
             <span class="n" aria-hidden="true">0{i + 1}</span>
             <span class="tour-tab-text">
-              <span class="role">{step.role}</span>
-              <b>{step.t}</b>
+              <b>{role.role}</b>
+              <span class="tour-tab-sub">{role.sub}</span>
             </span>
           </button>
         ))}
       </div>
 
       <div class="tour-stage">
-        {d.steps.map((step, i) => (
-          <div class="tour-panel" role="tabpanel" id={`tour-panel-${i}`} aria-labelledby={`tour-tab-${i}`} tabindex="0" hidden={i !== 0}>
-            <div class="screen" aria-hidden="true">
-              {i === 0 && (
-                <div class="scr-qr">
-                  <div class="scr-qr-code">
-                    <Qr label="" />
-                    <span>{s.scan}</span>
-                  </div>
-                  <div class="scr-list">
-                    <p class="scr-eyebrow">{s.session}</p>
-                    <p class="scr-big">5<span class="dim">/30</span> <small>{s.present}</small></p>
-                    <ul>
-                      <li><b>Rina Hapsari</b><span class="mono ok">08.02</span></li>
-                      <li><b>Dimas Saputra</b><span class="mono ok">08.03</span></li>
-                      <li><b>Sari Wulandari</b><span class="mono ok">08.03</span></li>
-                      <li class="dim">{s.more}</li>
-                    </ul>
-                  </div>
+        {roles.map((role, i) => (
+          <div class="tour-panel" role="tabpanel" id={`tour-panel-${i}`} aria-labelledby={`tour-tab-${i}`} hidden={i !== 0} data-tabs>
+            {role.screens.length > 1
+              ? (
+                <div class="tour-screens" role="tablist" aria-label={`${d.screens}: ${role.role}`}>
+                  {role.screens.map((scr, k) => (
+                    <button class="tour-chip" type="button" role="tab" id={`tour-${i}-tab-${k}`} aria-controls={`tour-${i}-panel-${k}`} aria-selected={k === 0 ? 'true' : 'false'} tabindex={k === 0 ? 0 : -1}>{scr.tab}</button>
+                  ))}
                 </div>
-              )}
-              {i === 1 && (
-                <div class="scr-center">
-                  <div class="phone">
-                    <span class="phone-notch"></span>
-                    <span class="check">
-                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
-                    </span>
-                    <b>{s.recorded}</b>
-                    <span>Rina Hapsari</span>
-                    <span class="mono">{s.at}</span>
-                  </div>
-                </div>
-              )}
-              {i === 2 && (
-                <div class="scr-quiz">
-                  <div class="scr-row">
-                    <span class="scr-eyebrow">{s.qNo}</span>
-                    <span class="mono warn">{s.time}</span>
-                  </div>
-                  <p class="scr-q">{s.qText}</p>
-                  <ul class="options">
-                    {s.options.map((o, k) => <li class={k === 1 ? 'picked' : undefined}><i></i>{o}</li>)}
-                  </ul>
-                  <div class="scr-row scr-gain">
-                    <span>PRE <b class="mono">61,0</b></span>
-                    <span>POST <b class="mono">92,5</b></span>
-                    <span class="hot">{t.mock.gain} <b class="mono">+31,5</b></span>
-                  </div>
-                </div>
-              )}
-              {i === 3 && (
-                <div class="scr-issue">
-                  <div class="scr-row">
-                    <div>
-                      <p class="scr-title">{s.issueTitle}</p>
-                      <p class="scr-eyebrow">{s.eligible}</p>
-                    </div>
-                  </div>
-                  <div class="table table-3">
-                    <div>{s.cols.map((c) => <span>{c}</span>)}</div>
-                    {issueRows.map(([name, present, post]) => (
-                      <div><span><i class="tick"></i>{name}</span><span class="mono">{present}</span><span class="mono">{post}</span></div>
-                    ))}
-                  </div>
-                  <span class="scr-button">{s.issue}</span>
-                </div>
-              )}
-              {i === 4 && (
-                <div class="scr-center">
-                  <div class="cert">
-                    <div class="proof">
-                      <span class="proof-icon">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
-                      </span>
-                      <span><b>{s.genuine}</b><span>SRT-2026-00418</span></span>
-                    </div>
-                    <dl>
-                      <div><dt>{s.given}</dt><dd>Rina Hapsari</dd></div>
-                      <div><dt>{s.program}</dt><dd>{s.programName}</dd></div>
-                      <div><dt>{s.issuer}</dt><dd>{s.issuerName}</dd></div>
-                      <div><dt>{s.issued}</dt><dd>{s.date}</dd></div>
-                    </dl>
-                  </div>
-                </div>
-              )}
-            </div>
+              )
+              : <p class="tour-screens"><span class="tour-chip tour-chip-only">{role.screens[0].tab}</span></p>}
 
-            <div class="tour-cap">
-              <div>
-                <h3><span class="role">{step.role}</span>{step.t}</h3>
-                <p>{step.d}</p>
-              </div>
-              {i < last
-                ? <button class="btn btn-ghost tour-next" type="button" data-tour-next>{d.next} <span aria-hidden="true">→</span></button>
-                : <a class="btn btn-white" href="#contact">{d.done}</a>}
-            </div>
+            {role.screens.map((scr, k) => {
+              const many = role.screens.length > 1
+              const step = next(i, k)
+              return (
+                <div class="tour-screen" id={`tour-${i}-panel-${k}`} role={many ? 'tabpanel' : undefined} aria-labelledby={many ? `tour-${i}-tab-${k}` : undefined} tabindex={many ? 0 : undefined} hidden={k !== 0}>
+                  <div class="screen" aria-hidden="true">
+                    {scr.key === 'calendar' && (
+                      <div class="scr-cal">
+                        <div class="scr-row">
+                          <div>
+                            <p class="scr-title">{s.calTitle}</p>
+                            <p class="scr-eyebrow">{s.calSub}</p>
+                          </div>
+                          <span class="scr-pill">{s.calYear}</span>
+                        </div>
+                        <ul class="cal">
+                          {s.calRows.map(([month, name, taken, cap]) => (
+                            <li>
+                              <span class="mono cal-month">{month}</span>
+                              <span class="cal-name">{name}</span>
+                              <span class="cal-bar"><i style={`width: ${Math.round((taken / cap) * 100)}%`}></i></span>
+                              <span class="mono cal-seat">{taken}<span class="dim">/{cap}</span></span>
+                            </li>
+                          ))}
+                        </ul>
+                        <p class="scr-eyebrow">{s.calNote}</p>
+                      </div>
+                    )}
+                    {scr.key === 'issue' && (
+                      <div class="scr-issue">
+                        <div class="scr-row">
+                          <div>
+                            <p class="scr-title">{s.issueTitle}</p>
+                            <p class="scr-eyebrow">{s.eligible}</p>
+                          </div>
+                        </div>
+                        <div class="table table-3">
+                          <div>{s.cols.map((c) => <span>{c}</span>)}</div>
+                          {issueRows.map(([name, present, post]) => (
+                            <div><span><i class="tick"></i>{name}</span><span class="mono">{present}</span><span class="mono">{post}</span></div>
+                          ))}
+                        </div>
+                        <span class="scr-button">{s.issue}</span>
+                      </div>
+                    )}
+                    {scr.key === 'qr' && (
+                      <div class="scr-qr">
+                        <div class="scr-qr-code">
+                          <Qr label="" />
+                          <span>{s.scan}</span>
+                        </div>
+                        <div class="scr-list">
+                          <p class="scr-eyebrow">{s.session}</p>
+                          <p class="scr-big">5<span class="dim">/30</span> <small>{s.present}</small></p>
+                          <ul>
+                            <li><b>Rina Hapsari</b><span class="mono ok">08.02</span></li>
+                            <li><b>Dimas Saputra</b><span class="mono ok">08.03</span></li>
+                            <li><b>Sari Wulandari</b><span class="mono ok">08.03</span></li>
+                            <li class="dim">{s.more}</li>
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+                    {scr.key === 'live' && (
+                      <div class="scr-live">
+                        <div class="live-video">
+                          <span class="live-badge"><i class="dot dot-live pulse"></i>{s.liveBadge}</span>
+                          <span class="live-count mono">{s.liveViewers}</span>
+                          <span class="live-person"><i></i><i></i></span>
+                          <span class="live-name">{s.liveTrainer}</span>
+                        </div>
+                        <div class="scr-row live-bar">
+                          <span class="scr-eyebrow">{s.liveSession}</span>
+                          <span class="live-controls">
+                            <span>{s.liveMic}</span><span>{s.liveCam}</span><span class="live-end">{s.liveEnd}</span>
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    {scr.key === 'scan' && (
+                      <div class="scr-center">
+                        <div class="phone">
+                          <span class="phone-notch"></span>
+                          <span class="check">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+                          </span>
+                          <b>{s.recorded}</b>
+                          <span>Rina Hapsari</span>
+                          <span class="mono">{s.at}</span>
+                        </div>
+                      </div>
+                    )}
+                    {scr.key === 'quiz' && (
+                      <div class="scr-quiz">
+                        <div class="scr-row">
+                          <span class="scr-eyebrow">{s.qNo}</span>
+                          <span class="mono warn">{s.time}</span>
+                        </div>
+                        <p class="scr-q">{s.qText}</p>
+                        <ul class="options">
+                          {s.options.map((o, n) => <li class={n === 1 ? 'picked' : undefined}><i></i>{o}</li>)}
+                        </ul>
+                        <div class="scr-row scr-gain">
+                          <span>PRE <b class="mono">61,0</b></span>
+                          <span>POST <b class="mono">92,5</b></span>
+                          <span class="hot">{t.mock.gain} <b class="mono">+31,5</b></span>
+                        </div>
+                      </div>
+                    )}
+                    {scr.key === 'client' && (
+                      <div class="scr-client">
+                        <div class="scr-row">
+                          <div>
+                            <p class="scr-title">{s.clientCompany}</p>
+                            <p class="scr-eyebrow">{s.clientSub}</p>
+                          </div>
+                          <span class="scr-button scr-button-sm">{s.clientBook}</span>
+                        </div>
+                        <div class="client-stats">
+                          {s.clientStats.map(([label, value, of]) => (
+                            <div class="stat"><p>{label}</p><p>{value}{of && <span class="dim">/{of}</span>}</p></div>
+                          ))}
+                        </div>
+                        <div class="table table-3">
+                          <div>{s.clientCols.map((c) => <span>{c}</span>)}</div>
+                          {s.clientRows.map(([name, present, status, tone]) => (
+                            <div><span>{name}</span><span class="mono">{present}</span><span class={tone}>{status}</span></div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {scr.key === 'verify' && (
+                      <div class="scr-center">
+                        <div class="cert">
+                          <div class="proof">
+                            <span class="proof-icon">
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+                            </span>
+                            <span><b>{s.genuine}</b><span>SRT-2026-00418</span></span>
+                          </div>
+                          <dl>
+                            <div><dt>{s.given}</dt><dd>Rina Hapsari</dd></div>
+                            <div><dt>{s.program}</dt><dd>{s.programName}</dd></div>
+                            <div><dt>{s.issuer}</dt><dd>{s.issuerName}</dd></div>
+                            <div><dt>{s.issued}</dt><dd>{s.date}</dd></div>
+                          </dl>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div class="tour-cap">
+                    <div>
+                      <h3><span class="role">{role.role}</span>{scr.t}</h3>
+                      <p>{scr.d}</p>
+                    </div>
+                    {step
+                      ? <button class="btn btn-ghost tour-next" type="button" data-goto={step.goto}>{step.label} <span aria-hidden="true">→</span></button>
+                      : <a class="btn btn-white" href="#contact">{d.done}</a>}
+                  </div>
+                </div>
+              )
+            })}
           </div>
         ))}
         <p class="hint tour-note">{d.note}</p>

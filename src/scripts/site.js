@@ -1,11 +1,12 @@
 /**
- * Satu-satunya JavaScript di situs ini. Empat tugas, semuanya peningkatan:
+ * Satu-satunya JavaScript di situs ini. Beberapa tugas, semuanya peningkatan:
  * tanpa skrip ini halaman tetap terbaca, "Masuk" tetap menuju aplikasi, dan
  * verifikasi sertifikat tetap terkirim.
  *
  *   1. Dialog Masuk   — menyusun {slug}.{domain} lalu mengantar ke sana.
+ *   1b. Menu sempit   — menutup panel setelah tautannya dipilih.
  *   2. Formulir kontak — mengirim JSON ke /api/v1/leads tanpa pindah halaman.
- *   3. Tur demo        — berpindah langkah (pola tab).
+ *   3. Tur demo        — berpindah peran dan layar (pola tab bertingkat).
  *   4. Kartu fitur     — miring tipis mengikuti kursor + sorotan cahaya.
  *   5. Isi masuk layar — muncul sekali dengan gerak berbasis waktu.
  */
@@ -52,6 +53,19 @@ if (dialog && typeof dialog.showModal === 'function') {
       if (e.target === dialog) dialog.close()
     })
   }
+}
+
+// ── 1b. Menu layar sempit ──────────────────────────────────────────────────
+// Membuka, menutup, Esc, dan klik di luar diurus peramban (popover). Yang
+// tidak diurusnya: tautan jangkar tidak berpindah halaman, jadi panel akan
+// tetap terbuka menutupi bagian yang baru dituju. Begitu juga bila jendela
+// dilebarkan saat panel terbuka: daftarnya harus kembali ke dalam bilah.
+const menu = document.getElementById('nav-menu')
+
+if (menu && typeof menu.hidePopover === 'function') {
+  const tutup = () => { if (menu.matches(':popover-open')) menu.hidePopover() }
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) tutup() })
+  window.matchMedia('(min-width: 961px)').addEventListener('change', tutup)
 }
 
 // ── 2. Formulir kontak ─────────────────────────────────────────────────────
@@ -149,10 +163,14 @@ if (lead) {
 }
 
 // ── 3. Tur demo ────────────────────────────────────────────────────────────
-// Pola tab: satu langkah terpilih, panelnya terlihat, sisanya `hidden`.
-// Panah berpindah langkah (fokus berkeliling), Home/End ke ujung.
-document.querySelectorAll('[data-tour]').forEach((tour) => {
-  const tabs = [...tour.querySelectorAll('[role="tab"]')]
+// Pola tab: satu tab terpilih, panelnya terlihat, sisanya `hidden`.
+// Panah berpindah tab (fokus berkeliling), Home/End ke ujung.
+//
+// Turnya bertingkat: tab luar memilih peran, dan peran yang punya lebih dari
+// satu layar membawa deret tab sendiri di dalam panelnya. Tiap wadah
+// `[data-tabs]` hanya mengurus tab miliknya, bukan tab wadah di dalamnya.
+document.querySelectorAll('[data-tabs]').forEach((root) => {
+  const tabs = [...root.querySelectorAll('[role="tab"]')].filter((tab) => tab.closest('[data-tabs]') === root)
   const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')))
 
   const select = (index, focus) => {
@@ -163,7 +181,7 @@ document.querySelectorAll('[data-tour]').forEach((tour) => {
       panels[i].hidden = !on
     })
     if (focus) tabs[index].focus()
-    // Di layar sempit daftar langkah digeser menyamping: bawa yang terpilih ke tampak.
+    // Di layar sempit deret tab digeser menyamping: bawa yang terpilih ke tampak.
     tabs[index].scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
 
@@ -181,9 +199,17 @@ document.querySelectorAll('[data-tour]').forEach((tour) => {
       select(to, true)
     })
   })
+})
 
-  panels.forEach((panel, i) => {
-    panel.querySelector('[data-tour-next]')?.addEventListener('click', () => select(i + 1, true))
+// Tombol "berikutnya" menyebut tab tujuannya di `data-goto` (satu atau lebih
+// id, dipisah spasi). Pindah peran berarti dua tab: peran berikutnya, lalu
+// layar pertamanya, supaya tur selalu mulai dari awal peran itu. Fokus pindah
+// ke tab pertama yang disebut, agar pengguna keyboard tahu sedang di mana.
+document.querySelectorAll('[data-goto]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const tujuan = button.dataset.goto.split(' ').map((id) => document.getElementById(id)).filter(Boolean)
+    tujuan.forEach((tab) => tab.click())
+    tujuan[0]?.focus()
   })
 })
 

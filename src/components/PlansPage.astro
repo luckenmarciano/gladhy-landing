@@ -16,6 +16,14 @@ import { localePath } from '../config.js'
  *
  * Tombol "Pilih" membawa nama paket lewat ?paket=… ke formulir di beranda,
  * yang lalu mengisi pesannya (src/scripts/site.js).
+ *
+ * Di layar sempit tabelnya TIDAK digeser menyamping (dulu begitu, dan yang
+ * terlihat hanya Paket 1). Tiap baris menjadi dua lapis: nama fiturnya
+ * selebar kotak, lalu tiga nilainya berjajar di bawahnya, dan kepala tabel
+ * menempel di atas supaya kolomnya tetap dikenali (lihat `.compare-box` di
+ * global.css). Susunan itu mengubah `display` elemen tabel, dan sebagian
+ * peramban lalu berhenti memperlakukannya sebagai tabel; `role` yang ditulis
+ * eksplisit di bawah menjaga pembaca layar tetap membacanya sebagai tabel.
  */
 const { lang } = Astro.props
 const t = T[lang]
@@ -55,49 +63,53 @@ const jsonLd = {
 
   <section class="section">
     <div class="wrap">
-      <div class="table-scroll" role="region" aria-label={p.caption} tabindex="0">
-        <table class="compare-table">
-          <caption class="sr-only">{p.caption}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{p.feature}</th>
-              {PLANS.map((plan) => (
-                <th scope="col" class:list={[plan.featured && 'featured']}>
-                  {plan.label}
-                  {plan.featured && <span class="plan-tag">{t.plans.popular}</span>}
-                </th>
+      <div class="compare-box">
+        <div class="table-scroll" role="region" aria-label={p.caption} tabindex="0">
+          <table class="compare-table" role="table">
+            <caption class="sr-only">{p.caption}</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">{p.feature}</th>
+                {PLANS.map((plan) => (
+                  <th scope="col" role="columnheader" class:list={[plan.featured && 'featured']}>
+                    {plan.label}
+                    {plan.featured && (
+                      <span class="plan-tag"><span class="tag-long">{t.plans.popular}</span><span class="tag-short">{t.plans.popularShort}</span></span>
+                    )}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {rows.map((row) => (
+                <tr role="row">
+                  <th scope="row" role="rowheader">{row.label}</th>
+                  {row.cells.map((cell, i) => (
+                    <td role="cell" class:list={[PLANS[i].featured && 'featured']}>
+                      {typeof cell === 'string'
+                        ? <span class="mono">{cell}</span>
+                        : cell
+                          ? <><span class="yes" aria-hidden="true"></span><span class="sr-only">{p.yes}</span></>
+                          : <><span class="no" aria-hidden="true">—</span><span class="sr-only">{p.no}</span></>}
+                    </td>
+                  ))}
+                </tr>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr>
-                <th scope="row">{row.label}</th>
-                {row.cells.map((cell, i) => (
-                  <td class:list={[PLANS[i].featured && 'featured']}>
-                    {typeof cell === 'string'
-                      ? <span class="mono">{cell}</span>
-                      : cell
-                        ? <><span class="yes" aria-hidden="true"></span><span class="sr-only">{p.yes}</span></>
-                        : <><span class="no" aria-hidden="true">—</span><span class="sr-only">{p.no}</span></>}
+            </tbody>
+            <tfoot role="rowgroup">
+              <tr role="row">
+                <td role="cell"></td>
+                {PLANS.map((plan) => (
+                  <td role="cell" class:list={[plan.featured && 'featured']}>
+                    <a class:list={['btn', plan.featured ? 'btn-white' : 'btn-ghost']} href={`${home}?paket=${encodeURIComponent(plan.label)}#contact`}>
+                      {p.choose} <span class="sr-only">{plan.label}</span>
+                    </a>
                   </td>
                 ))}
               </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td></td>
-              {PLANS.map((plan) => (
-                <td class:list={[plan.featured && 'featured']}>
-                  <a class:list={['btn', plan.featured ? 'btn-white' : 'btn-ghost']} href={`${home}?paket=${encodeURIComponent(plan.label)}#contact`}>
-                    {p.choose} <span class="sr-only">{plan.label}</span>
-                  </a>
-                </td>
-              ))}
-            </tr>
-          </tfoot>
-        </table>
+            </tfoot>
+          </table>
+        </div>
       </div>
 
       <div class="price-note">
