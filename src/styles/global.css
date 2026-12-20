@@ -160,22 +160,91 @@ button, input, textarea, select { font: inherit; color: inherit; }
   color: var(--white); font-weight: 700; font-size: 17px; letter-spacing: -0.01em;
 }
 .brand:hover { color: var(--white); }
-.nav-links { display: flex; justify-content: center; gap: 26px; flex: 1 1 auto; font-size: 14px; font-weight: 500; }
-.nav-links a { color: var(--text-2); text-decoration: none; padding: 10px 0; transition: color 0.2s; }
+/* Satu daftar tautan untuk semua lebar layar. Ia membawa atribut `popover`
+   (untuk layar sempit, lihat di bawah), dan peramban memberi elemen popover
+   gaya bawaan: tersembunyi, posisi fixed, bingkai, latar. Di layar lebar
+   semua itu dikembalikan supaya daftarnya tampil sebaris di dalam bilah. */
+.nav-main { flex: 1 1 auto; display: flex; justify-content: center; min-width: 0; }
+.nav-links {
+  display: flex; justify-content: center; gap: 26px; font-size: 14px; font-weight: 500;
+  position: static; inset: auto; width: auto; height: auto; margin: 0; padding: 0;
+  border: 0; background: none; color: inherit; overflow: visible;
+}
+.nav-links a { display: block; color: var(--text-2); text-decoration: none; padding: 10px 0; transition: color 0.2s; }
 .nav-links a:hover { color: var(--white); }
+.nav-toggle, .nav-menu-lang { display: none; }
 .nav-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .nav-lang { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--text-2); text-decoration: none; padding: 13px 10px; }
 .nav-lang:hover { color: var(--white); }
 .nav-lang b { color: var(--white); font-weight: 500; }
 .cta-short { display: none; }
-@media (max-width: 920px) {
-  .nav-links { display: none; }
+
+/* ── Menu di layar sempit ──
+   Tautan bagian tidak muat sebaris, jadi daftarnya menjadi panel popover di
+   bawah bilah, dibuka tombol Menu. Batasnya 960px karena versi Inggris lebih
+   panjang ("Register your institution") dan baru muat sebaris di atas 940px.
+   Angka yang sama dipakai src/scripts/site.js. */
+@media (max-width: 960px) {
+  .nav-main { flex: 0 0 auto; margin-left: auto; }
+  .nav-actions { margin-left: 0; }
+  .nav-toggle {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: rgb(255 255 255 / 0.04);
+    color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .nav-toggle:hover { border-color: var(--line-3); }
+  /* Tombolnya tetap terlihat "ditekan" selama menunya terbuka. */
+  .nav-main:has(:popover-open) .nav-toggle { background: rgb(255 255 255 / 0.1); border-color: var(--line-3); }
+
+  .nav-links {
+    display: none; position: fixed; inset: 84px 24px auto auto;
+    width: min(320px, calc(100dvw - 48px)); max-height: calc(100dvh - 104px); overflow: auto;
+    flex-direction: column; justify-content: flex-start; gap: 0; padding: 8px;
+    background: var(--raise); border: 1px solid var(--line-2); border-radius: 22px;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.55); font-size: 16px;
+  }
+  .nav-links:popover-open { display: flex; }
+  .nav-links a { color: var(--text); padding: 12px 16px; border-radius: 14px; }
+  .nav-links a:hover, .nav-links a:focus-visible { background: var(--card-hover); color: var(--white); }
+  .nav-links a:focus-visible { outline-offset: -2px; }
+  .nav-menu-lang { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+  .nav-links .nav-menu-lang a { color: var(--text-2); font-size: 14px; }
 }
-@media (max-width: 520px) {
-  .nav { left: 12px; right: 12px; padding-left: 14px; }
-  .brand span { display: none; }
+/* Peramban tanpa Popover API tidak bisa membuka panelnya. Daripada tombol
+   yang tidak berbuat apa-apa, tombolnya disembunyikan: pengunjung tetap bisa
+   menggulir, seperti sebelum menu ini ada. */
+@supports not selector(:popover-open) {
+  @media (max-width: 960px) { .nav-main { display: none; } }
+}
+/* Tiga titik di bawah ini menjaga isi bilah tetap satu baris: tiap kali
+   lebarnya habis, satu bagian dipendekkan. Ubah teks tombol atau tambah
+   isi bilah = periksa lagi ketiganya. */
+@media (max-width: 680px) {
+  /* Tombol Menu tinggal ikon; teksnya tetap ada untuk pembaca layar. */
+  .nav-toggle { padding: 0; }
+  .nav-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 620px) {
   .cta-long { display: none; }
   .cta-short { display: inline; }
+}
+@media (max-width: 520px) {
+  .nav { left: 12px; right: 12px; padding-left: 14px; gap: 8px; }
+  .brand span { display: none; }
+  .nav-links { inset-inline: 12px; width: auto; }
+}
+/* Di ponsel paling sempit bilah tidak memuat pengganti bahasa di samping
+   tombol Menu, jadi ia pindah ke dalam menu. Versi Inggris lebih dulu
+   kehabisan tempat karena tombolnya lebih panjang. */
+@media (max-width: 380px) {
+  .nav-lang { display: none; }
+  .nav-menu-lang { display: block; }
+}
+@media (max-width: 400px) {
+  html:lang(en) .nav-lang { display: none; }
+  html:lang(en) .nav-menu-lang { display: block; }
 }
 
 /* ── Hero ──────────────────────────────────────────────────────────────── */
@@ -259,16 +328,27 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .bento .wide > div:first-child { flex: 1 1 280px; min-width: 0; }
 .bento .full { grid-column: 1 / -1; }
 .bento .tall { display: flex; flex-direction: column; gap: 22px; }
-.bento .tall > div:last-child { margin-top: auto; }
 .bento h3.big { font-size: 24px; }
-@media (max-width: 960px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 960px) {
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Dua kolom menyisakan kartu ketiga sendirian dengan sel kosong di
+     sebelahnya. Ia dilebarkan dua kolom, ilustrasi di kiri dan teks di kanan. */
+  .bento .tall:nth-child(3) { grid-column: span 2; flex-direction: row; align-items: center; gap: 28px; }
+  .bento .tall:nth-child(3) > * { flex: 1 1 0; min-width: 0; }
+}
 @media (max-width: 640px) {
   .bento { grid-template-columns: minmax(0, 1fr); }
   .bento .wide { grid-column: auto; }
+  .bento .tall:nth-child(3) { grid-column: auto; flex-direction: column; align-items: stretch; gap: 22px; }
+  .bento .tall:nth-child(3) > * { flex: none; }
   .card { padding: 24px; }
 }
 
-.qr { flex: 0 1 300px; min-width: 0; display: flex; gap: 16px; align-items: center; background: var(--raise); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+/* Bingkai ilustrasi kartu fitur: tinggi tetap, isi di tengah, sehingga judul
+   ketiga kartu sejajar apa pun ukuran ilustrasinya. */
+.art { height: 200px; flex: none; display: grid; place-items: center; padding: 20px; background: var(--raise); border: 1px solid var(--line); border-radius: 18px; }
+.art .proof { background: rgb(255 255 255 / 0.04); }
+.qr { min-width: 0; display: flex; gap: 16px; align-items: center; }
 .contact-steps { display: flex; flex-direction: column; gap: 10px; color: var(--text-2); font-size: 15px; }
 .contact-steps li { display: flex; gap: 12px; align-items: baseline; }
 .contact-steps b { font-family: var(--mono); font-weight: 500; color: var(--amber); }
@@ -276,7 +356,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .qr-list b { color: var(--white); font-weight: 500; }
 .qr-list b span { font-family: var(--mono); font-weight: 400; color: var(--ok); }
 
-.bars { display: flex; align-items: flex-end; gap: 14px; height: 110px; }
+.bars { display: flex; align-items: flex-end; gap: 14px; width: min(100%, 260px); height: 100%; }
 .bars > div { flex: 1 1 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--text-3); }
 .bars i { display: block; border-radius: 10px; background: rgb(255 255 255 / 0.1); }
 .bars .post { color: var(--amber); }
@@ -612,6 +692,55 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .compare-table .yes { display: inline-block; width: 7px; height: 13px; border: solid var(--amber); border-width: 0 2px 2px 0; rotate: 45deg; }
 .compare-table .no { color: var(--text-4); }
 .compare-table tfoot td { padding-block: 22px; }
+.tag-short { display: none; }
+
+/* ── Tabel paket di kotak sempit ──
+   Tiga kolom paket tidak muat di samping kolom nama fitur, dan menggeser
+   tabel menyamping menyembunyikan paket yang justru ingin dibandingkan.
+   Jadi nama fitur naik menjadi baris sendiri selebar kotak, dan tiga nilainya
+   berjajar di bawahnya: ketiga paket selalu terlihat sekaligus.
+   Diukur dari lebar kotaknya (container query), bukan lebar layar, supaya
+   tetap benar di mana pun tabel ini ditaruh. */
+.compare-box { container-type: inline-size; }
+/* 660, bukan 640: tabel lebar butuh 640px ditambah bingkai kotaknya. */
+@container (width < 660px) {
+  /* Kotak gulir tidak lagi menggulir, dan `overflow` selain visible akan
+     mengurung kepala tabel sehingga tidak bisa menempel ke layar. */
+  .table-scroll { overflow: visible; }
+  .compare-table { display: block; min-width: 0; font-size: 14px; }
+  .compare-table :is(thead, tbody, tfoot) { display: block; }
+  .compare-table tr { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .compare-table :is(th, td) { display: block; min-width: 0; }
+
+  /* Kepala tabel menempel tepat di bawah bilah navigasi. Latar tabel tembus
+     pandang, jadi kepalanya butuh warna padat yang setara agar baris yang
+     lewat di belakangnya tidak terlihat. */
+  .compare-table thead {
+    position: sticky; top: 84px; z-index: 2;
+    background: color-mix(in srgb, var(--white) 3%, var(--bg));
+    border-bottom: 1px solid var(--line-2); border-radius: 23px 23px 0 0;
+  }
+  .compare-table thead th { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 16px 6px 14px; font-size: 15px; }
+  .compare-table thead th:nth-child(2) { border-top-left-radius: 23px; }
+  .compare-table thead th:last-child { border-top-right-radius: 23px; }
+  .compare-table thead .plan-tag { margin-top: 6px; padding: 3px 10px; font-size: 11px; }
+  .tag-long { display: none; }
+  .tag-short { display: inline; }
+  /* Sel pojok ("Isi paket" dan sel kosong di kaki) tidak punya tempat di
+     susunan tiga kolom. Disembunyikan dari mata saja, supaya jumlah kolom
+     yang dibaca pembaca layar tetap sama di setiap baris. */
+  .compare-table thead th:first-child, .compare-table tfoot td:first-child {
+    position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+
+  .compare-table tbody tr:first-child th { border-top: 0; }
+  .compare-table tbody th { grid-column: 1 / -1; padding: 14px 16px 0; font-size: 13px; }
+  .compare-table tbody td { border-top: 0; padding: 6px 6px 14px; }
+  .compare-table tbody .featured { background: none; }
+  .compare-table .mono { font-size: 13px; }
+  .compare-table tfoot td { padding: 16px 4px; }
+  .compare-table tfoot .btn { padding-inline: 12px; }
+}
 .price-note { margin-top: 24px; padding: 28px 32px; border: 1px solid var(--line); border-radius: 24px; background: var(--raise); }
 .price-note h2 { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; color: var(--white); }
 .price-note p { margin-top: 8px; max-width: 640px; color: var(--text-2); }
@@ -686,6 +815,20 @@ button, input, textarea, select { font: inherit; color: inherit; }
   .tour-panel:not([hidden]) .screen { animation: screen-in 0.45s var(--ease-out) both; }
   .tour-panel:not([hidden]) .tour-cap { animation: rise-in 0.5s var(--ease-out) 0.05s both; }
   .tour-tab { transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
+
+  /* ── Menu layar sempit: turun sedikit saat dibuka ──
+     transition-behavior sengaja di deklarasi sendiri: bila `allow-discrete`
+     ditulis di dalam singkatan transition, peramban yang belum mengenalnya
+     membuang seluruh transisinya. */
+  @media (max-width: 960px) {
+    .nav-links {
+      opacity: 0; translate: 0 -8px;
+      transition: opacity 0.2s ease-out, translate 0.25s var(--ease-out), display 0.2s, overlay 0.2s;
+      transition-behavior: allow-discrete;
+    }
+    .nav-links:popover-open { opacity: 1; translate: 0 0; }
+    @starting-style { .nav-links:popover-open { opacity: 0; translate: 0 -8px; } }
+  }
 
   /* ── Dialog Masuk ── */
   .modal[open] { animation: screen-in 0.35s var(--ease-out); }

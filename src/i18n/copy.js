@@ -24,6 +24,7 @@ export const T = {
 
     nav: {
       main: 'Navigasi utama',
+      menu: 'Menu',
       skip: 'Langsung ke isi',
       features: 'Produk', workflow: 'Cara kerja', demo: 'Demo', plans: 'Paket', verify: 'Verifikasi', faq: 'FAQ',
       signIn: 'Masuk', cta: 'Daftarkan lembaga', ctaShort: 'Daftar',
@@ -141,6 +142,7 @@ export const T = {
       title: 'Sesuai ukuran lembaga Anda',
       lead: 'Fitur inti ada di semua paket. Yang membedakan kapasitas dan kemampuan lanjutan.',
       popular: 'Paling banyak dipilih',
+      popularShort: 'Populer',
       compare: 'Bandingkan paket selengkapnya',
       cta: 'Pilih paket ini',
       participants: 'peserta', programs: 'program',
@@ -237,6 +239,7 @@ export const T = {
 
     nav: {
       main: 'Main navigation',
+      menu: 'Menu',
       skip: 'Skip to content',
       features: 'Product', workflow: 'How it works', demo: 'Demo', plans: 'Plans', verify: 'Verify', faq: 'FAQ',
       signIn: 'Sign in', cta: 'Register your institution', ctaShort: 'Register',
@@ -354,6 +357,7 @@ export const T = {
       title: 'Sized to your institution',
       lead: 'Core features are in every plan. Capacity and advanced capabilities set them apart.',
       popular: 'Most chosen',
+      popularShort: 'Popular',
       compare: 'Compare plans in full',
       cta: 'Choose this plan',
       participants: 'participants', programs: 'programmes',

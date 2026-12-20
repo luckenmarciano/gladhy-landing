@@ -1,9 +1,10 @@
 /**
- * Satu-satunya JavaScript di situs ini. Empat tugas, semuanya peningkatan:
+ * Satu-satunya JavaScript di situs ini. Beberapa tugas, semuanya peningkatan:
  * tanpa skrip ini halaman tetap terbaca, "Masuk" tetap menuju aplikasi, dan
  * verifikasi sertifikat tetap terkirim.
  *
  *   1. Dialog Masuk   — menyusun {slug}.{domain} lalu mengantar ke sana.
+ *   1b. Menu sempit   — menutup panel setelah tautannya dipilih.
  *   2. Formulir kontak — mengirim JSON ke /api/v1/leads tanpa pindah halaman.
  *   3. Tur demo        — berpindah langkah (pola tab).
  *   4. Kartu fitur     — miring tipis mengikuti kursor + sorotan cahaya.
@@ -52,6 +53,19 @@ if (dialog && typeof dialog.showModal === 'function') {
       if (e.target === dialog) dialog.close()
     })
   }
+}
+
+// ── 1b. Menu layar sempit ──────────────────────────────────────────────────
+// Membuka, menutup, Esc, dan klik di luar diurus peramban (popover). Yang
+// tidak diurusnya: tautan jangkar tidak berpindah halaman, jadi panel akan
+// tetap terbuka menutupi bagian yang baru dituju. Begitu juga bila jendela
+// dilebarkan saat panel terbuka: daftarnya harus kembali ke dalam bilah.
+const menu = document.getElementById('nav-menu')
+
+if (menu && typeof menu.hidePopover === 'function') {
+  const tutup = () => { if (menu.matches(':popover-open')) menu.hidePopover() }
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) tutup() })
+  window.matchMedia('(min-width: 961px)').addEventListener('change', tutup)
 }
 
 // ── 2. Formulir kontak ─────────────────────────────────────────────────────
